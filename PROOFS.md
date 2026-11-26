@@ -7,9 +7,11 @@ property in `tests/properties.pl` over a finite domain. The 200 I/O pairs in
 separately, so each value has to agree between two programs.
 
 Notation: `S` and `S0` are states `state(Inputs, Result, History)`, and `L` is a
-language term `lang(...)`. "Plain value" means a number matching
-`-?[0-9]+(\.[0-9]+)?`, an atom without white space, `"`, `[`, `]` or `,`, or a
-flat list of plain values.
+language term `lang(...)`.
+
+The tests run on SWI-Prolog and on the [pl2detlog](https://github.com/luciangreen/pl2detlog)
+interpreter (`node pl2detlog-run.js tests/run_tests.pl`). On pl2detlog
+all 200 I/O pairs and all 9 properties pass.
 
 ---
 
@@ -51,79 +53,85 @@ So `normalise_name(N, N)`. ∎
 
 ---
 
-## T2. Tokenizing joined plain words gives the words back
+## T2. Tokenizing joined tokens gives the tokens back
 
-**Claim.** If `Ws` is a list of atoms with no white space and none starting
-with `"` or `[`, then joining them with single spaces and tokenizing gives
-`Ws`.
+**Claim.** Let `Ts` be a list of atoms. Each one is *balanced*: its quotes
+close, and its brackets `( [ {` close. None has white space outside its
+quotes and brackets, and none starts with `"`. Then joining `Ts` with single
+spaces and tokenizing gives `Ts`.
 
-**Proof.** By induction on `Ws`.
-- `[]` gives the text `''`. `skip_white` leaves `[]`, so the result is `[]`.
-- `[W|Ws']` gives the codes of `W`, then a space if `Ws'` is non-empty, then
-  the rest. `W` does not start with a quote or a bracket, so `token/3` uses
-  `word/3`. `word/3` takes codes up to the first white space or the end, which
-  is exactly `W`, because `W` contains no white space. What is left is either
-  empty or a space followed by the joined `Ws'`. `skip_white` removes the
-  space, and the induction hypothesis applies to the rest. ∎
+**Proof.** By induction on `Ts`.
+- `[]` gives `''`, which tokenizes to `[]`.
+- `[T|Ts']`: the text starts with `T`. `T` does not start with `"`, so
+  `chunk/5` reads it.
 
-*Checked by:* `t2_tokenize_words`, I/O pairs 69–84.
+  `chunk/5` keeps a depth and a quote state. It stops only at white space
+  seen at depth 0 outside a quote, or at the end of the text. `T` is
+  balanced, so the depth and quote state are back to 0 and none at its last
+  code. `T` has no white space outside its quotes and brackets, so `chunk`
+  does not stop inside it. The next code is either the separating space or
+  the end, so the token read is exactly `T`. `skip_white` drops the space,
+  and the induction hypothesis applies to the rest. ∎
+
+*Checked by:* `t2_tokenize_words` (plain words, `f(a, b)`, `[1 2]`,
+`'B c'`), I/O pairs 69–80 and 182–183.
 
 ---
 
 ## T3. Rendering a command and parsing it gives the command back
 
-**Claim.** Let the algorithm's predicate not be named after a core card (see
-step 3). Let `C = command_term(Id, Vs)` for a card `card(Id, Ws, Ts, _)`,
-where every value in `Vs` is a plain value of its type (any atom without `"`
-for `text`). Then `render_command(Cards, C, T)` and
-`parse_command(Cards, T, C')` give `C' == C`.
+**Claim.** Let the algorithm's predicate not be named `show_result`,
+`history`, `commands`, `help`, `reset` or `quit` (see step 2). Let `C = command_term(Id, Vs)` for a card `card(Id, Ws, Ts, _)`,
+where every value is a ground term of its type. For `text`, the value is
+an atom without `"`. Then `render_command(Cards, C, T)` and
+`parse_command(Cards, T, C')` give `C' == C`. Values can be any ground term:
+`f(x, 'Y z')`, `[a-1, "s"]`, `"str"`, `'Bob Smith'`, `-(1)`.
 
 **Proof.**
-1. `render_command` picks the first card `K` whose id builds `C` with the
-   same number of arguments. It writes `K`'s words, then each value: the
-   value's `render_value` for `number`, `list` and `value`, or the value in
-   double quotes for `text`.
-2. Every rendered value is one token:
-   - A rendered number or plain atom has no white space, and it does not start
-     with `"` or `[`. So it is one word (as in T2).
-   - A rendered list is `[` followed by elements separated by commas, with no
-     spaces, then `]`. Plain elements contain no brackets, so `bracket/4`
-     reads up to the matching `]` and stops there.
-   - A `text` value is quoted. The value contains no `"`, so the quoted token
-     ends at the closing quote and has the quotes removed.
+1. `render_command` picks the first card `K` whose id builds `C`, and writes
+   `K`'s words followed by each value.
+   - A `text` value is written in double quotes.
+   - Any other value goes through `render_value/2`. That writes the value
+     with `~q` (`writeq`), then puts it in parentheses if it would start with
+     `"` or has white space outside its quotes and brackets.
 
-   So `tokenize(T)` gives `K`'s words followed by one token per value.
-3. `parse_command` tries the cards in order. Take any card `K0` that comes
-   before `K` and matches `T`.
-   - `K0`'s words must be a prefix of `T`'s tokens.
-   - `K0` must have exactly as many types as there are tokens left.
-   - Its parsed values must make `command_term(Id0, V0s)`.
-
-   Two cards can match the same tokens only if they have the same word list
-   and the same number of arguments. Cards made from different arguments
-   differ in their words (argument names are distinct). Input cards have one
-   argument, and action and core cards have none. So the only possible clash
-   is between the predicate's action card and a core card, which happens when
-   the predicate is itself called `show_result`, `history`, `commands`,
-   `help`, `reset` or `quit`.
-
-   **Precondition:** the predicate does not have one of those six names.
-   Under it, the only cards with equal words are the two `run` cards when the
-   predicate is `run`. They share the id `run`, so they build the same
-   command. So any `K0` that matches builds `C` as well.
-4. For `K` itself, each type reads its token back to the original value:
-   - `number`: `parse_number` reads exactly the syntax that `render_value`
-     writes for a number.
-   - `list`: `parse_list` splits on `,`, trims each element and reads it as a
-     number or an atom, which is what `render_value` wrote.
-   - `value`: a number is tried first, then a list, then an atom. A plain
-     atom is neither a number nor a list, so each kind comes back as itself.
+   `writeq` output is balanced, and the parentheses are balanced. So each
+   written value is a token in the sense of T2 (the text one is quoted from
+   its start), and the line tokenizes to `K`'s words followed by one token
+   per value.
+2. **Exact reading** is tried first, card by card in order.
+   - Two cards can only both match the same tokens if they have equal words
+     and the same number of arguments.
+   - Input cards differ in their words, because argument names are distinct.
+     Input cards have one argument, and the others have none.
+   - So the only possible clash is between the predicate's action card and a
+     core card with the same name. The precondition rules that out, which
+     leaves only the two `run` cards when the predicate is called `run`.
+     Those build the same command.
+3. Each type reads its token back.
+   - `number`: `writeq` of a number is in `parse_number`'s syntax.
    - `text`: the token is the value.
+   - `value` and `list`: `element_value/2` and `parse_list/2` work in this
+     order.
+     - A number is read as a number.
+     - A *plain word* (letters, digits and `_`) is read as the atom of that
+       text. `writeq` writes an atom without quotes only when it is a plain
+       word starting with a lower-case letter, so that is the same atom.
+       Capitalised atoms (`'Capital'`) and atoms of digits (`'7'`) are quoted
+       by `writeq`, so they are not plain words.
+     - Anything else goes to `data_term/2`. Its first attempt,
+       `term_string/3`, reads `writeq`'s text back to the same term. This is
+       `writeq`'s defining property for ground terms with the standard
+       operators; the added parentheses don't change the term. The value is
+       ground, so `name_variable/1` has nothing to bind.
 
-   So `C' == C`. ∎
+   So `C' == C`. The space-delimited reading in `parse_command/3` is only
+   tried when exact reading fails, so it never applies to rendered
+   commands. ∎
 
-*Checked by:* `t3_round_trip` (every card of nine languages and every sample
-value of its type), I/O pairs 119–128.
+*Checked by:* `t3_round_trip` (every card of nine languages with sample
+values, compound terms, strings, quoted and capitalised atoms, and `-(1)`
+included), I/O pairs 119–128 and 197–199.
 
 ---
 
@@ -187,9 +195,10 @@ deterministic and cannot fail:
 - In `call_algorithm/3`, the user's goal runs inside
   `catch((G -> true ; false), _, caught)`. Success, failure and exceptions all
   become one `Res` value with no choice points left. `outcome/6` then cuts.
-- `render_command/3` cuts after it finds a card. Every command in a history
-  was built from a card of `L` (by T3's construction), so a card is always
-  found.
+- `history_line/3` uses `render_command/3`, which cuts after it finds a card,
+  inside an if-then-else. A history entry that no card of `L` can write (a
+  state made with another language) is written as a term instead, so it never
+  fails. The property check found this case; earlier, `history` failed on it.
 - `translate/3` is deterministic: `take_threshold/3` cuts on its matching
   clause, and the remaining steps are if-then-else, `include` and `maplist`.
 

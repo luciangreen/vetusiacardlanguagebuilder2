@@ -4,6 +4,14 @@
     run_sequence/5
 ]).
 
+%   The algorithm can be run somewhere else: define, in user,
+%
+%       vclb2_algorithm_hook(:Goal, -Res)
+%
+%   with Res = true (Goal's output bound), false or caught.  The
+%   VetusiaCard web app runs it this way on pl2detlog's fastest route.
+%   With no hook, the goal is called here.
+
 /** <module> Runtime
 
 execute(+Lang, +StateIn, +Command, -StateOut, -Result) is det and total:
@@ -94,7 +102,7 @@ execute(Lang, S, history, S, ok(lines(Texts))) :-
     !,
     lang_cards(Lang, Cards),
     state_history(S, History),
-    maplist(render_command(Cards), History, Texts).
+    maplist(history_line(Cards), History, Texts).
 execute(Lang, S, commands, S, ok(lines(Syntaxes))) :-
     !,
     lang_cards(Lang, Cards),
@@ -113,6 +121,13 @@ execute(Lang, S0, chat(Mode, Text), S, Result) :-
 execute(_, S, Command, S, error(unknown_command(Command))).
 
 has_input(S, Name) :- get_input(S, Name, _).
+
+%   A history entry no card of this language writes (a state from elsewhere) is shown as a term.
+history_line(Cards, Command, Text) :-
+    (   render_command(Cards, Command, Text0)
+    ->  Text = Text0
+    ;   format(atom(Text), '~q', [Command])
+    ).
 
 chat_mode(preview, Lang, S, Text, S, ok(lines(Texts))) :-
     !,
@@ -148,10 +163,18 @@ call_algorithm(Lang, S, Outcome) :-
     length(ArgNames, Arity),
     functor(Goal, Pred, Arity),
     bind_inputs(Inputs, ArgNames, Goal, S),
-    catch(( call(Module:Goal) -> Res = true ; Res = false ),
-          _Error,
-          Res = caught),
+    run_goal(Module:Goal, Res),
     outcome(Res, Output, ArgNames, Goal, Pred/Arity, Outcome).
+
+run_goal(Goal, Res) :-
+    current_predicate(user:vclb2_algorithm_hook/2),
+    user:vclb2_algorithm_hook(Goal, Res0),
+    !,
+    Res = Res0.
+run_goal(Goal, Res) :-
+    catch(( call(Goal) -> Res = true ; Res = false ),
+          _Error,
+          Res = caught).
 
 bind_inputs([], _, _, _).
 bind_inputs([Name|Names], ArgNames, Goal, S) :-

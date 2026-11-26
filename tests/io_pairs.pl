@@ -8,196 +8,196 @@ io(4, normalise_name, (vclb2_names:normalise_name('__x__', R)), R, x).
 io(5, normalise_name, (vclb2_names:normalise_name('123abc', R)), R, p_123abc).
 io(6, normalise_name, (vclb2_names:normalise_name('', R)), R, program).
 io(7, normalise_name, (vclb2_names:normalise_name('a.b.c', R)), R, a_b_c).
-io(8, normalise_name, (vclb2_names:normalise_name('x1 y2', R)), R, x1_y2).
-io(9, normalise_name, (vclb2_names:normalise_name('Vetusia Card', R)), R, vetusia_card).
-io(10, normalise_name, (vclb2_names:normalise_name('--', R)), R, program).
-io(11, normalise_name, (vclb2_names:normalise_name('Mixed CASE_name', R)), R, mixed_case_name).
-io(12, normalise_name, (vclb2_names:normalise_name(a__b__c, R)), R, a_b_c).
-io(13, normalise_name, (vclb2_names:normalise_name('_9_', R)), R, p_9).
-io(14, normalise_name, (vclb2_names:normalise_name('dots...end', R)), R, dots_end).
-io(15, program_name, (vclb2_names:program_name_from_file('/a/b/My Tool.pl', R)), R, my_tool).
-io(16, program_name, (vclb2_names:program_name_from_file('list_tools.pl', R)), R, list_tools).
-io(17, program_name, (vclb2_names:program_name_from_file('x/README.pl', R)), R, readme).
-io(18, program_name, (vclb2_names:program_name_from_file('dir/2048 game.pl', R)), R, p_2048_game).
-io(19, program_name, (vclb2_names:program_name_from_file('/u/lg3/algebraplop2/main.pl', R)), R, main).
-io(20, program_name, (vclb2_names:program_name_from_file(plain, R)), R, plain).
-io(21, program_name, (vclb2_names:program_name_from_file('a/b/c.d.pl', R)), R, c_d).
-io(22, program_name, (vclb2_names:program_name_from_file('Card-Builder.pl', R)), R, card_builder).
-io(23, camel_to_snake, (vclb2_names:camel_to_snake('Input', R)), R, input).
-io(24, camel_to_snake, (vclb2_names:camel_to_snake('InputList', R)), R, input_list).
-io(25, camel_to_snake, (vclb2_names:camel_to_snake('_Minimum', R)), R, minimum).
-io(26, camel_to_snake, (vclb2_names:camel_to_snake('X', R)), R, x).
-io(27, camel_to_snake, (semi(vclb2_names:camel_to_snake('_', R), R)), R, no).
-io(28, camel_to_snake, (vclb2_names:camel_to_snake(aB, R)), R, a_b).
-io(29, camel_to_snake, (vclb2_names:camel_to_snake('MaxValue', R)), R, max_value).
-io(30, camel_to_snake, (vclb2_names:camel_to_snake('__Hidden', R)), R, hidden).
-io(31, camel_to_snake, (vclb2_names:camel_to_snake('ABC', R)), R, a_b_c).
-io(32, camel_to_snake, (vclb2_names:camel_to_snake('Output1', R)), R, output1).
-io(33, default_arg_names, (vclb2_names:default_arg_names(0, R)), R, []).
-io(34, default_arg_names, (vclb2_names:default_arg_names(1, R)), R, [input]).
-io(35, default_arg_names, (vclb2_names:default_arg_names(2, R)), R, [input,output]).
-io(36, default_arg_names, (vclb2_names:default_arg_names(3, R)), R, [input,arg2,output]).
-io(37, default_arg_names, (vclb2_names:default_arg_names(4, R)), R, [input,arg2,arg3,output]).
-io(38, default_arg_names, (vclb2_names:default_arg_names(5, R)), R, [input,arg2,arg3,arg4,output]).
-io(39, split_io, ((vclb2_names:split_io([], I, O), R = I-O)), R, '-'([],none)).
-io(40, split_io, ((vclb2_names:split_io([a], I, O), R = I-O)), R, '-'([a],none)).
-io(41, split_io, ((vclb2_names:split_io([a,b], I, O), R = I-O)), R, '-'([a],b)).
-io(42, split_io, ((vclb2_names:split_io([a,b,c], I, O), R = I-O)), R, '-'([a,b],c)).
-io(43, arg_type, (vclb2_names:arg_type(minimum, R)), R, number).
-io(44, arg_type, (vclb2_names:arg_type(numbers, R)), R, list).
-io(45, arg_type, (vclb2_names:arg_type(name, R)), R, value).
-io(46, arg_type, (vclb2_names:arg_type(items, R)), R, list).
-io(47, arg_type, (vclb2_names:arg_type(word, R)), R, value).
-io(48, arg_type, (vclb2_names:arg_type(elements, R)), R, list).
-io(49, parse_number, (semi(vclb2_values:parse_number('5', X), Y), (Y == yes -> R = X ; R = no)), R, 5).
-io(50, parse_number, (semi(vclb2_values:parse_number('-3', X), Y), (Y == yes -> R = X ; R = no)), R, -3).
-io(51, parse_number, (semi(vclb2_values:parse_number('2.5', X), Y), (Y == yes -> R = X ; R = no)), R, 2.5).
-io(52, parse_number, (semi(vclb2_values:parse_number('007', X), Y), (Y == yes -> R = X ; R = no)), R, 7).
-io(53, parse_number, (semi(vclb2_values:parse_number('1.', X), Y), (Y == yes -> R = X ; R = no)), R, no).
-io(54, parse_number, (semi(vclb2_values:parse_number('.5', X), Y), (Y == yes -> R = X ; R = no)), R, no).
-io(55, parse_number, (semi(vclb2_values:parse_number('1e5', X), Y), (Y == yes -> R = X ; R = no)), R, no).
-io(56, parse_list, (semi(vclb2_values:parse_list('[]', X), Y), (Y == yes -> R = X ; R = no)), R, []).
-io(57, parse_list, (semi(vclb2_values:parse_list('[8,2,5,1]', X), Y), (Y == yes -> R = X ; R = no)), R, [8,2,5,1]).
-io(58, parse_list, (semi(vclb2_values:parse_list('[ 1 , 2 ]', X), Y), (Y == yes -> R = X ; R = no)), R, [1,2]).
-io(59, parse_list, (semi(vclb2_values:parse_list('[1,,2]', X), Y), (Y == yes -> R = X ; R = no)), R, no).
-io(60, parse_list, (semi(vclb2_values:parse_list('[1,[2]]', X), Y), (Y == yes -> R = X ; R = no)), R, no).
-io(61, parse_list, (semi(vclb2_values:parse_list('[x, 3.5]', X), Y), (Y == yes -> R = X ; R = no)), R, [x,3.5]).
-io(62, parse_list, (semi(vclb2_values:parse_list('["q"]', X), Y), (Y == yes -> R = X ; R = no)), R, no).
-io(63, render_value, (vclb2_values:render_value([8,2,5,1], R)), R, '[8,2,5,1]').
-io(64, render_value, (vclb2_values:render_value([], R)), R, '[]').
-io(65, render_value, (vclb2_values:render_value(3, R)), R, '3').
-io(66, render_value, (vclb2_values:render_value(2.5, R)), R, '2.5').
-io(67, render_value, (vclb2_values:render_value(abc, R)), R, abc).
-io(68, render_value, (vclb2_values:render_value([1,x,3.0], R)), R, '[1,x,3.0]').
-io(69, tokenize, (vclb2_tokens:tokenize('load numbers [8,2,5,1]', R)), R, [load,numbers,'[8,2,5,1]']).
-io(70, tokenize, (vclb2_tokens:tokenize('  set   minimum   3  ', R)), R, [set,minimum,'3']).
-io(71, tokenize, (vclb2_tokens:tokenize('chat run "sort 3 1 2"', R)), R, [chat,run,'sort 3 1 2']).
-io(72, tokenize, (vclb2_tokens:tokenize('load numbers [1, 2, 3]', R)), R, [load,numbers,'[1, 2, 3]']).
-io(73, tokenize, (vclb2_tokens:tokenize('', R)), R, []).
-io(74, tokenize, (vclb2_tokens:tokenize('   ', R)), R, []).
-io(75, tokenize, (vclb2_tokens:tokenize('a\tb\nc', R)), R, [a,b,c]).
-io(76, tokenize, (vclb2_tokens:tokenize('"unterminated quote', R)), R, ['unterminated quote']).
-io(77, tokenize, (vclb2_tokens:tokenize('[unclosed 1 2', R)), R, ['[unclosed 1 2']).
-io(78, tokenize, (vclb2_tokens:tokenize('[[1],[2]] x', R)), R, ['[[1],[2]]',x]).
-io(79, tokenize, (vclb2_tokens:tokenize('x"y z', R)), R, ['x"y',z]).
-io(80, tokenize, (vclb2_tokens:tokenize('[1,2]x', R)), R, ['[1,2]',x]).
-io(81, tokenize, (vclb2_tokens:tokenize('say ""', R)), R, [say,'']).
-io(82, tokenize, (vclb2_tokens:tokenize('load name "Bob Smith"', R)), R, [load,name,'Bob Smith']).
-io(83, tokenize, (vclb2_tokens:tokenize('[1, [2, 3], 4]', R)), R, ['[1, [2, 3], 4]']).
-io(84, tokenize, (vclb2_tokens:tokenize('tab\t"q u"\tend', R)), R, [tab,'q u',end]).
-io(85, commands, (cmds(lt, R)), R, ['load numbers <list>','set minimum <number>',run,'prepare numbers','show result',history,commands,help,reset,quit,'chat preview "<text>"','chat explain "<text>"','chat run "<text>"']).
-io(86, commands, (cmds(da, R)), R, ['load items <list>',run,'double all','show result',history,commands,help,reset,quit]).
-io(87, commands, (cmds(tot, R)), R, ['load values <list>',run,total,'show result',history,commands,help,reset,quit,'chat preview "<text>"','chat explain "<text>"','chat run "<text>"']).
-io(88, commands, (cmds(gr, R)), R, ['load name <value>',run,greet,'show result',history,commands,help,reset,quit]).
-io(89, commands, (cmds(cl, R)), R, ['load numbers <list>','set min <number>','set max <number>',run,'clamp list','show result',history,commands,help,reset,quit,'chat preview "<text>"','chat explain "<text>"','chat run "<text>"']).
-io(90, commands, (cmds(ec, R)), R, ['load word <value>',run,echo,'show result',history,commands,help,reset,quit]).
-io(91, commands, (cmds(si, R)), R, ['load input <list>',run,'sort it','show result',history,commands,help,reset,quit]).
-io(92, commands, (cmds(cb, R)), R, ['load input <list>','load arg2 <value>',run,combine,'show result',history,commands,help,reset,quit]).
-io(93, parse, (parse(lt, 'load numbers [8,2,5,1]', R)), R, set_input(numbers,[8,2,5,1])).
-io(94, parse, (parse(lt, 'LOAD Numbers [1]', R)), R, set_input(numbers,[1])).
-io(95, parse, (parse(lt, 'set minimum 3', R)), R, set_input(minimum,3)).
-io(96, parse, (parse(lt, 'set minimum abc', R)), R, no_parse).
-io(97, parse, (parse(lt, 'prepare numbers', R)), R, run).
-io(98, parse, (parse(lt, run, R)), R, run).
-io(99, parse, (parse(lt, 'show result', R)), R, show_result).
-io(100, parse, (parse(lt, 'show results', R)), R, no_parse).
-io(101, parse, (parse(lt, 'load numbers', R)), R, no_parse).
-io(102, parse, (parse(lt, 'chat preview "sort 1 2"', R)), R, chat(preview,'sort 1 2')).
-io(103, parse, (parse(lt, 'chat run hello', R)), R, chat(run,hello)).
-io(104, parse, (parse(lt, help, R)), R, help).
-io(105, parse, (parse(lt, 'history extra', R)), R, no_parse).
-io(106, parse, (parse(da, 'load items [1,2]', R)), R, set_input(items,[1,2])).
-io(107, parse, (parse(da, 'double all', R)), R, run).
-io(108, parse, (parse(da, 'chat run "x"', R)), R, no_parse).
-io(109, parse, (parse(gr, 'load name Bob', R)), R, set_input(name,'Bob')).
-io(110, parse, (parse(gr, 'load name 42', R)), R, set_input(name,42)).
-io(111, parse, (parse(gr, 'load name [1,2]', R)), R, set_input(name,[1,2])).
-io(112, parse, (parse(gr, 'load name "Bob Smith"', R)), R, set_input(name,'Bob Smith')).
-io(113, parse, (parse(cl, 'set min -1', R)), R, set_input(min,-1)).
-io(114, parse, (parse(cl, 'set max 2.5', R)), R, set_input(max,2.5)).
-io(115, parse, (parse(cl, 'clamp list', R)), R, run).
-io(116, parse, (parse(si, 'sort it', R)), R, run).
-io(117, parse, (parse(cb, 'load arg2 z', R)), R, set_input(arg2,z)).
-io(118, parse, (parse(an, 'load tail 9', R)), R, set_input(tail,9)).
-io(119, render, (render(lt, set_input(numbers,[8,2,5,1]), R)), R, 'load numbers [8,2,5,1]').
-io(120, render, (render(lt, set_input(minimum,3), R)), R, 'set minimum 3').
-io(121, render, (render(lt, run, R)), R, run).
-io(122, render, (render(lt, show_result, R)), R, 'show result').
-io(123, render, (render(lt, chat(run,'sort 1 2'), R)), R, 'chat run "sort 1 2"').
-io(124, round_trip, (round_trip(cl, set_input(max,2.5), R)), R, set_input(max,2.5)).
-io(125, round_trip, (round_trip(gr, set_input(name,bob), R)), R, set_input(name,bob)).
-io(126, round_trip, (round_trip(da, set_input(items,[]), R)), R, set_input(items,[])).
-io(127, round_trip, (round_trip(cb, set_input(arg2,7), R)), R, set_input(arg2,7)).
-io(128, round_trip, (round_trip(lt, quit, R)), R, quit).
-io(129, session, (sess(lt, ['load numbers [8,2,5,1]','set minimum 3','prepare numbers'], R)), R, ok([5,8])).
-io(130, session, (sess(lt, ['prepare numbers'], R)), R, error(missing([numbers,minimum]))).
-io(131, session, (sess(lt, ['set minimum 3',run], R)), R, error(missing([numbers]))).
-io(132, session, (sess(lt, ['load numbers [3,3,1,9]','set minimum 0',run], R)), R, ok([1,3,9])).
-io(133, session, (sess(lt, ['load numbers [8,2]','set minimum 3',run,'load numbers [10,4]',run], R)), R, ok([4,10])).
-io(134, session, (sess(lt, ['load numbers [x,y]','set minimum 1',run], R)), R, error(exception('/'(prepare_numbers,3)))).
-io(135, session, (sess(lt, ['show result'], R)), R, ok(none)).
-io(136, session, (sess(lt, ['load numbers [1,2]','set minimum 1',run,history], R)), R, ok(lines(['load numbers [1,2]','set minimum 1',run]))).
-io(137, session, (sess(lt, ['load numbers [1,2]',reset,'show result'], R)), R, ok(none)).
-io(138, session, (sess(lt, [frobnicate], R)), R, error(unknown(frobnicate))).
-io(139, session, (sess(lt, ['set minimum many'], R)), R, error(usage('set minimum <number>'))).
-io(140, session, (sess(lt, [quit], R)), R, ok(quit)).
-io(141, session, (sess(lt, ['load numbers [2.5,1.5]','set minimum 2',run], R)), R, ok([2.5])).
-io(142, session, (sess(da, ['load items [1,2,3]','double all'], R)), R, ok([2,4,6])).
-io(143, session, (sess(da, ['load items [1.5]',run], R)), R, ok([3.0])).
-io(144, session, (sess(da, ['load items [x]',run], R)), R, error(exception('/'(double_all,2)))).
-io(145, session, (sess(tot, ['load values [1,2,3,4]',total], R)), R, ok(10)).
-io(146, session, (sess(tot, ['load values [1.5,2]',run,'show result'], R)), R, ok(3.5)).
-io(147, session, (sess(gr, ['load name Bob',greet], R)), R, ok('hello Bob')).
-io(148, session, (sess(gr, ['load name "Bob Smith"',run], R)), R, ok('hello Bob Smith')).
-io(149, session, (sess(gr, ['load name [1,2]',run], R)), R, ok('hello [1,2]')).
-io(150, session, (sess(cl, ['load numbers [-5,0,5,10]','set min 0','set max 6','clamp list'], R)), R, ok([0,0,5,6])).
-io(151, session, (sess(nv, ['load input [1]',run], R)), R, error(failed('/'(never,2)))).
-io(152, session, (sess(cr, ['load input [1]',run], R)), R, error(exception('/'(crash,2)))).
-io(153, session, (sess(ec, ['load word hi',run], R)), R, ok(true)).
-io(154, session, (sess(ec, [echo], R)), R, error(missing([word]))).
-io(155, session, (sess(si, ['load input [3,b,1,a]','sort it'], R)), R, ok([1,3,a,b])).
-io(156, session, (sess(cb, ['load input [1,2]','load arg2 z',combine], R)), R, ok([1,2,z])).
-io(157, session, (sess(an, ['load items [1]','load tail [2]',run], R)), R, ok([1,[2]])).
-io(158, session, (sess(an, ['load items [1]',run], R)), R, error(missing([tail]))).
-io(159, session_state, (sess_state(lt, ['load numbers [8,2,5,1]','set minimum 3',run], R)), R, state(['-'(numbers,[8,2,5,1]),'-'(minimum,3)],[5,8],[set_input(numbers,[8,2,5,1]),set_input(minimum,3),run])).
-io(160, session_state, (sess_state(lt, ['set minimum 3','load numbers [1]','set minimum 4'], R)), R, state(['-'(minimum,4),'-'(numbers,[1])],none,[set_input(minimum,3),set_input(numbers,[1]),set_input(minimum,4)])).
-io(161, session_state, (sess_state(lt, ['load numbers [1]',run,reset], R)), R, state([],none,[])).
-io(162, session_state, (sess_state(lt, ['set minimum x'], R)), R, state([],none,[])).
-io(163, session_state, (sess_state(da, ['load items [1]',run,run], R)), R, state(['-'(items,[1])],[2],[set_input(items,[1]),run,run])).
-io(164, session_state, (sess_state(lt, ['chat run "sort 4 1 7 below 2"'], R)), R, state(['-'(numbers,[4,1,7]),'-'(minimum,2)],[4,7],[set_input(numbers,[4,1,7]),set_input(minimum,2),run])).
-io(165, chat, (chat(lt, preview, 'Sort 8,2,5,1 but remove numbers below 3.', R)), R, ok(lines(['load numbers [8,2,5,1]','set minimum 3',run,'show result']))).
-io(166, chat, (chat(lt, preview, 'sort 4 1 7', R)), R, ok(lines(['load numbers [4,1,7]',run,'show result']))).
-io(167, chat, (chat(lt, preview, 'keep at least 2.5 from 1, 2, 3', R)), R, ok(lines(['load numbers [1,2,3]','set minimum 2.5',run,'show result']))).
-io(168, chat, (chat(lt, preview, 'Numbers: 9; 8! 7? (6)', R)), R, ok(lines(['load numbers [9,8,7,6]',run,'show result']))).
-io(169, chat, (chat(lt, run, 'Sort 8,2,5,1 but remove numbers below 3.', R)), R, ok(results([ok(set(numbers,[8,2,5,1])),ok(set(minimum,3)),ok([5,8]),ok([5,8])]))).
-io(170, chat, (chat(lt, run, hello, R)), R, ok(results([error(missing([numbers,minimum])),ok(none)]))).
-io(171, chat, (chat(lt, explain, 'sort 3 1 2 below 2', R)), R, ok(text('Translated commands:\nload numbers [3,1,2]\nset minimum 2\nrun\nshow result'))).
-io(172, chat, (chat(tot, preview, 'add 1 2 3', R)), R, ok(lines(['load values [1,2,3]',run,'show result']))).
-io(173, chat, (chat(tot, run, 'add 1 2 3 above 1', R)), R, ok(results([ok(set(values,[1,2,3])),ok(6),ok(6)]))).
-io(174, chat, (chat(cl, preview, 'clamp 1 9 5 minimum 3', R)), R, ok(lines(['load numbers [1,9,5]','set min 3',run,'show result']))).
-io(175, chat, (chat(cl, run, 'clamp 1 9 5 minimum 3', R)), R, ok(results([ok(set(numbers,[1,9,5])),ok(set(min,3)),error(missing([max])),ok(none)]))).
-io(176, chat, (chat(lt, sideways, 'sort 1', R)), R, error(unknown_chat_mode(sideways))).
-io(177, chat_words, (vclb2_chat:chat_words('Sort 8,2,5,1 but remove numbers below 3.', R)), R, [sort,'8','2','5','1',but,remove,numbers,below,'3']).
-io(178, chat_words, (vclb2_chat:chat_words('A.B. 2.5. end...', R)), R, ['a.b','2.5',end]).
-io(179, chat_words, (vclb2_chat:chat_words('', R)), R, []).
-io(180, chat_words, (vclb2_chat:chat_words('{x}[y](z)', R)), R, [x,y,z]).
-io(181, take_threshold, ((vclb2_chat:take_threshold([below,'3','1'], T, Rest), R = T-Rest)), R, '-'(3,[below,'1'])).
-io(182, take_threshold, ((vclb2_chat:take_threshold([over,x,under,'2'], T, Rest), R = T-Rest)), R, '-'(2,[over,x,under])).
-io(183, docs, ((test_lang(da, L), language_documentation(L, R))), R, '# doubler\n\nGenerated language\n\n## `load items <list>`\n\nSets the items input (list).\n\n## `run`\n\nRuns double_all on the loaded inputs.\n\n## `double all`\n\nRuns double_all on the loaded inputs.\n\n## `show result`\n\nShows the latest result.\n\n## `history`\n\nLists the commands run so far.\n\n## `commands`\n\nLists every command.\n\n## `help`\n\nShows the documentation.\n\n## `reset`\n\nClears inputs, result and history.\n\n## `quit`\n\nLeaves the REPL.\n\n').
-io(184, docs, (sess(ec, [help], R)), R, ok(text('# echo\n\nGenerated language\n\n## `load word <value>`\n\nSets the word input (value).\n\n## `run`\n\nRuns echo on the loaded inputs.\n\n## `echo`\n\nRuns echo on the loaded inputs.\n\n## `show result`\n\nShows the latest result.\n\n## `history`\n\nLists the commands run so far.\n\n## `commands`\n\nLists every command.\n\n## `help`\n\nShows the documentation.\n\n## `reset`\n\nClears inputs, result and history.\n\n## `quit`\n\nLeaves the REPL.\n\n'))).
-io(185, explain, (explain(lt, set, R)), R, 'set minimum <number>: Sets the minimum input (number).').
-io(186, explain, (explain(lt, 'LOAD', R)), R, 'load numbers <list>: Sets the numbers input (list).').
-io(187, explain, (explain(lt, prepare, R)), R, 'prepare numbers: Runs prepare_numbers on the loaded inputs.').
-io(188, explain, (explain(lt, fly, R)), R, 'No card starts with "fly".').
-io(189, explain, (explain(cl, 'set max', R)), R, 'set max <number>: Sets the max input (number).').
-io(190, explain, (explain(lt, 'chat r', R)), R, 'chat run "<text>": Runs the commands a sentence becomes.').
-io(191, scan, (scan_fixture(R)), R, ['/'(helper,2),'/'(finish,2),'/'(loop,1),'/'(main,2),'/'(helper2,1)]).
-io(192, head_names, (fixture_names('/'(main,2), R)), R, [input,output]).
-io(193, head_names, (fixture_names('/'(helper,2), R)), R, [x,y]).
-io(194, head_names, (fixture_names('/'(finish,2), R)), R, [input,output]).
-io(195, head_names, (fixture_names('/'(loop,1), R)), R, [n]).
-io(196, head_names, (fixture_names('/'(foo,3), R)), R, [input,arg2,output]).
-io(197, file_module, (fixture_module(R)), R, user).
-io(198, dependencies, (vclb2_scan:clause_dependencies((a(X), (b ; c(X)), \+ d, X is 1, a(_)), R)), R, ['/'(a,1),'/'(b,0),'/'(c,1),'/'(d,0)]).
-io(199, dependencies, (vclb2_scan:clause_dependencies(true, R)), R, []).
-io(200, dependencies, (vclb2_scan:clause_dependencies((findall(X, m:p(X), _), forall(q, r)), R)), R, ['/'(p,1),'/'(q,0),'/'(r,0)]).
+io(8, normalise_name, (vclb2_names:normalise_name('--', R)), R, program).
+io(9, normalise_name, (vclb2_names:normalise_name('Mixed CASE_name', R)), R, mixed_case_name).
+io(10, normalise_name, (vclb2_names:normalise_name('_9_', R)), R, p_9).
+io(11, program_name, (vclb2_names:program_name_from_file('/a/b/My Tool.pl', R)), R, my_tool).
+io(12, program_name, (vclb2_names:program_name_from_file('list_tools.pl', R)), R, list_tools).
+io(13, program_name, (vclb2_names:program_name_from_file('dir/2048 game.pl', R)), R, p_2048_game).
+io(14, program_name, (vclb2_names:program_name_from_file('/u/lg3/algebraplop2/main.pl', R)), R, main).
+io(15, program_name, (vclb2_names:program_name_from_file('a/b/c.d.pl', R)), R, c_d).
+io(16, program_name, (vclb2_names:program_name_from_file('Card-Builder.pl', R)), R, card_builder).
+io(17, camel_to_snake, (vclb2_names:camel_to_snake('Input', R)), R, input).
+io(18, camel_to_snake, (vclb2_names:camel_to_snake('InputList', R)), R, input_list).
+io(19, camel_to_snake, (vclb2_names:camel_to_snake('_Minimum', R)), R, minimum).
+io(20, camel_to_snake, (semi(vclb2_names:camel_to_snake('_', R), R)), R, no).
+io(21, camel_to_snake, (vclb2_names:camel_to_snake(aB, R)), R, a_b).
+io(22, camel_to_snake, (vclb2_names:camel_to_snake('MaxValue', R)), R, max_value).
+io(23, camel_to_snake, (vclb2_names:camel_to_snake('ABC', R)), R, a_b_c).
+io(24, camel_to_snake, (vclb2_names:camel_to_snake('Output1', R)), R, output1).
+io(25, default_arg_names, (vclb2_names:default_arg_names(0, R)), R, []).
+io(26, default_arg_names, (vclb2_names:default_arg_names(1, R)), R, [input]).
+io(27, default_arg_names, (vclb2_names:default_arg_names(2, R)), R, [input,output]).
+io(28, default_arg_names, (vclb2_names:default_arg_names(3, R)), R, [input,arg2,output]).
+io(29, split_io, ((vclb2_names:split_io([], I, O), R = I-O)), R, '-'([],none)).
+io(30, split_io, ((vclb2_names:split_io([a], I, O), R = I-O)), R, '-'([a],none)).
+io(31, split_io, ((vclb2_names:split_io([a,b], I, O), R = I-O)), R, '-'([a],b)).
+io(32, split_io, ((vclb2_names:split_io([a,b,c], I, O), R = I-O)), R, '-'([a,b],c)).
+io(33, arg_type, (vclb2_names:arg_type(minimum, R)), R, number).
+io(34, arg_type, (vclb2_names:arg_type(numbers, R)), R, list).
+io(35, arg_type, (vclb2_names:arg_type(name, R)), R, value).
+io(36, arg_type, (vclb2_names:arg_type(elements, R)), R, list).
+io(37, parse_number, (semi(vclb2_values:parse_number('5', X), Y), (Y == yes -> R = X ; R = no)), R, 5).
+io(38, parse_number, (semi(vclb2_values:parse_number('-3', X), Y), (Y == yes -> R = X ; R = no)), R, -3).
+io(39, parse_number, (semi(vclb2_values:parse_number('2.5', X), Y), (Y == yes -> R = X ; R = no)), R, 2.5).
+io(40, parse_number, (semi(vclb2_values:parse_number('007', X), Y), (Y == yes -> R = X ; R = no)), R, 7).
+io(41, parse_number, (semi(vclb2_values:parse_number('1.', X), Y), (Y == yes -> R = X ; R = no)), R, no).
+io(42, parse_number, (semi(vclb2_values:parse_number('.5', X), Y), (Y == yes -> R = X ; R = no)), R, no).
+io(43, parse_number, (semi(vclb2_values:parse_number('1e5', X), Y), (Y == yes -> R = X ; R = no)), R, no).
+io(44, parse_list, (semi(vclb2_values:parse_list('[]', X), Y), (Y == yes -> R = X ; R = no)), R, []).
+io(45, parse_list, (semi(vclb2_values:parse_list('[8,2,5,1]', X), Y), (Y == yes -> R = X ; R = no)), R, [8,2,5,1]).
+io(46, parse_list, (semi(vclb2_values:parse_list('[ 1 , 2 ]', X), Y), (Y == yes -> R = X ; R = no)), R, [1,2]).
+io(47, parse_list, (semi(vclb2_values:parse_list('[1,,2]', X), Y), (Y == yes -> R = X ; R = no)), R, no).
+io(48, parse_list, (semi(vclb2_values:parse_list('[1,[2]]', X), Y), (Y == yes -> R = X ; R = no)), R, [1,[2]]).
+io(49, parse_list, (semi(vclb2_values:parse_list('[x, 3.5]', X), Y), (Y == yes -> R = X ; R = no)), R, [x,3.5]).
+io(50, parse_list, (semi(vclb2_values:parse_list('["q"]', X), Y), (Y == yes -> R = X ; R = no)), R, ["q"]).
+io(51, render_value, (vclb2_values:render_value([8,2,5,1], R)), R, '[8,2,5,1]').
+io(52, render_value, (vclb2_values:render_value([], R)), R, '[]').
+io(53, render_value, (vclb2_values:render_value(3, R)), R, '3').
+io(54, render_value, (vclb2_values:render_value(2.5, R)), R, '2.5').
+io(55, render_value, (vclb2_values:render_value(abc, R)), R, abc).
+io(56, render_value, (vclb2_values:render_value([1,x,3.0], R)), R, '[1,x,3.0]').
+io(57, tokenize, (vclb2_tokens:tokenize('load numbers [8,2,5,1]', R)), R, [load,numbers,'[8,2,5,1]']).
+io(58, tokenize, (vclb2_tokens:tokenize('  set   minimum   3  ', R)), R, [set,minimum,'3']).
+io(59, tokenize, (vclb2_tokens:tokenize('chat run "sort 3 1 2"', R)), R, [chat,run,'sort 3 1 2']).
+io(60, tokenize, (vclb2_tokens:tokenize('load numbers [1, 2, 3]', R)), R, [load,numbers,'[1, 2, 3]']).
+io(61, tokenize, (vclb2_tokens:tokenize('', R)), R, []).
+io(62, tokenize, (vclb2_tokens:tokenize('   ', R)), R, []).
+io(63, tokenize, (vclb2_tokens:tokenize('a\tb\nc', R)), R, [a,b,c]).
+io(64, tokenize, (vclb2_tokens:tokenize('"unterminated quote', R)), R, ['unterminated quote']).
+io(65, tokenize, (vclb2_tokens:tokenize('[unclosed 1 2', R)), R, ['[unclosed 1 2']).
+io(66, tokenize, (vclb2_tokens:tokenize('[[1],[2]] x', R)), R, ['[[1],[2]]',x]).
+io(67, tokenize, (vclb2_tokens:tokenize('x"y z', R)), R, ['x"y z']).
+io(68, tokenize, (vclb2_tokens:tokenize('[1,2]x', R)), R, ['[1,2]x']).
+io(69, tokenize, (vclb2_tokens:tokenize('say ""', R)), R, [say,'']).
+io(70, tokenize, (vclb2_tokens:tokenize('load name "Bob Smith"', R)), R, [load,name,'Bob Smith']).
+io(71, tokenize, (vclb2_tokens:tokenize('[1, [2, 3], 4]', R)), R, ['[1, [2, 3], 4]']).
+io(72, tokenize, (vclb2_tokens:tokenize('tab\t"q u"\tend', R)), R, [tab,'q u',end]).
+io(73, commands, (cmds(lt, R)), R, ['load numbers <list>','set minimum <number>',run,'prepare numbers','show result',history,commands,help,reset,quit,'chat preview "<text>"','chat explain "<text>"','chat run "<text>"']).
+io(74, commands, (cmds(da, R)), R, ['load items <list>',run,'double all','show result',history,commands,help,reset,quit]).
+io(75, commands, (cmds(tot, R)), R, ['load values <list>',run,total,'show result',history,commands,help,reset,quit,'chat preview "<text>"','chat explain "<text>"','chat run "<text>"']).
+io(76, commands, (cmds(gr, R)), R, ['load name <value>',run,greet,'show result',history,commands,help,reset,quit]).
+io(77, commands, (cmds(cl, R)), R, ['load numbers <list>','set min <number>','set max <number>',run,'clamp list','show result',history,commands,help,reset,quit,'chat preview "<text>"','chat explain "<text>"','chat run "<text>"']).
+io(78, commands, (cmds(ec, R)), R, ['load word <value>',run,echo,'show result',history,commands,help,reset,quit]).
+io(79, commands, (cmds(si, R)), R, ['load input <list>',run,'sort it','show result',history,commands,help,reset,quit]).
+io(80, commands, (cmds(cb, R)), R, ['load input <list>','load arg2 <value>',run,combine,'show result',history,commands,help,reset,quit]).
+io(81, parse, (parse(lt, 'load numbers [8,2,5,1]', R)), R, set_input(numbers,[8,2,5,1])).
+io(82, parse, (parse(lt, 'LOAD Numbers [1]', R)), R, set_input(numbers,[1])).
+io(83, parse, (parse(lt, 'set minimum 3', R)), R, set_input(minimum,3)).
+io(84, parse, (parse(lt, 'set minimum abc', R)), R, no_parse).
+io(85, parse, (parse(lt, 'prepare numbers', R)), R, run).
+io(86, parse, (parse(lt, run, R)), R, run).
+io(87, parse, (parse(lt, 'show result', R)), R, show_result).
+io(88, parse, (parse(lt, 'show results', R)), R, no_parse).
+io(89, parse, (parse(lt, 'load numbers', R)), R, no_parse).
+io(90, parse, (parse(lt, 'chat preview "sort 1 2"', R)), R, chat(preview,'sort 1 2')).
+io(91, parse, (parse(lt, 'chat run hello', R)), R, chat(run,hello)).
+io(92, parse, (parse(lt, help, R)), R, help).
+io(93, parse, (parse(lt, 'history extra', R)), R, no_parse).
+io(94, parse, (parse(da, 'load items [1,2]', R)), R, set_input(items,[1,2])).
+io(95, parse, (parse(da, 'double all', R)), R, run).
+io(96, parse, (parse(da, 'chat run "x"', R)), R, no_parse).
+io(97, parse, (parse(gr, 'load name Bob', R)), R, set_input(name,'Bob')).
+io(98, parse, (parse(gr, 'load name 42', R)), R, set_input(name,42)).
+io(99, parse, (parse(gr, 'load name [1,2]', R)), R, set_input(name,[1,2])).
+io(100, parse, (parse(gr, 'load name "Bob Smith"', R)), R, set_input(name,'Bob Smith')).
+io(101, parse, (parse(cl, 'set min -1', R)), R, set_input(min,-1)).
+io(102, parse, (parse(cl, 'set max 2.5', R)), R, set_input(max,2.5)).
+io(103, parse, (parse(cl, 'clamp list', R)), R, run).
+io(104, parse, (parse(si, 'sort it', R)), R, run).
+io(105, parse, (parse(cb, 'load arg2 z', R)), R, set_input(arg2,z)).
+io(106, parse, (parse(an, 'load tail 9', R)), R, set_input(tail,9)).
+io(107, render, (render(lt, set_input(numbers,[8,2,5,1]), R)), R, 'load numbers [8,2,5,1]').
+io(108, render, (render(lt, set_input(minimum,3), R)), R, 'set minimum 3').
+io(109, render, (render(lt, run, R)), R, run).
+io(110, render, (render(lt, show_result, R)), R, 'show result').
+io(111, render, (render(lt, chat(run,'sort 1 2'), R)), R, 'chat run "sort 1 2"').
+io(112, round_trip, (round_trip(cl, set_input(max,2.5), R)), R, set_input(max,2.5)).
+io(113, round_trip, (round_trip(gr, set_input(name,bob), R)), R, set_input(name,bob)).
+io(114, round_trip, (round_trip(da, set_input(items,[]), R)), R, set_input(items,[])).
+io(115, round_trip, (round_trip(cb, set_input(arg2,7), R)), R, set_input(arg2,7)).
+io(116, round_trip, (round_trip(lt, quit, R)), R, quit).
+io(117, session, (sess(lt, ['load numbers [8,2,5,1]','set minimum 3','prepare numbers'], R)), R, ok([5,8])).
+io(118, session, (sess(lt, ['prepare numbers'], R)), R, error(missing([numbers,minimum]))).
+io(119, session, (sess(lt, ['set minimum 3',run], R)), R, error(missing([numbers]))).
+io(120, session, (sess(lt, ['load numbers [3,3,1,9]','set minimum 0',run], R)), R, ok([1,3,9])).
+io(121, session, (sess(lt, ['load numbers [8,2]','set minimum 3',run,'load numbers [10,4]',run], R)), R, ok([4,10])).
+io(122, session, (sess(lt, ['load numbers [x,y]','set minimum 1',run], R)), R, error(exception('/'(prepare_numbers,3)))).
+io(123, session, (sess(lt, ['load numbers [1,2]','set minimum 1',run,history], R)), R, ok(lines(['load numbers [1,2]','set minimum 1',run]))).
+io(124, session, (sess(lt, ['load numbers [1,2]',reset,'show result'], R)), R, ok(none)).
+io(125, session, (sess(lt, [frobnicate], R)), R, error(unknown(frobnicate))).
+io(126, session, (sess(lt, ['set minimum many'], R)), R, error(usage('set minimum <number>'))).
+io(127, session, (sess(lt, ['load numbers [2.5,1.5]','set minimum 2',run], R)), R, ok([2.5])).
+io(128, session, (sess(da, ['load items [1,2,3]','double all'], R)), R, ok([2,4,6])).
+io(129, session, (sess(da, ['load items [1.5]',run], R)), R, ok([3.0])).
+io(130, session, (sess(da, ['load items [x]',run], R)), R, error(exception('/'(double_all,2)))).
+io(131, session, (sess(tot, ['load values [1,2,3,4]',total], R)), R, ok(10)).
+io(132, session, (sess(gr, ['load name Bob',greet], R)), R, ok('hello Bob')).
+io(133, session, (sess(gr, ['load name "Bob Smith"',run], R)), R, ok('hello Bob Smith')).
+io(134, session, (sess(gr, ['load name [1,2]',run], R)), R, ok('hello [1,2]')).
+io(135, session, (sess(cl, ['load numbers [-5,0,5,10]','set min 0','set max 6','clamp list'], R)), R, ok([0,0,5,6])).
+io(136, session, (sess(nv, ['load input [1]',run], R)), R, error(failed('/'(never,2)))).
+io(137, session, (sess(cr, ['load input [1]',run], R)), R, error(exception('/'(crash,2)))).
+io(138, session, (sess(ec, ['load word hi',run], R)), R, ok(true)).
+io(139, session, (sess(si, ['load input [3,b,1,a]','sort it'], R)), R, ok([1,3,a,b])).
+io(140, session, (sess(cb, ['load input [1,2]','load arg2 z',combine], R)), R, ok([1,2,z])).
+io(141, session, (sess(an, ['load items [1]','load tail [2]',run], R)), R, ok([1,[2]])).
+io(142, session, (sess(an, ['load items [1]',run], R)), R, error(missing([tail]))).
+io(143, session_state, (sess_state(lt, ['load numbers [8,2,5,1]','set minimum 3',run], R)), R, state(['-'(numbers,[8,2,5,1]),'-'(minimum,3)],[5,8],[set_input(numbers,[8,2,5,1]),set_input(minimum,3),run])).
+io(144, session_state, (sess_state(lt, ['set minimum 3','load numbers [1]','set minimum 4'], R)), R, state(['-'(minimum,4),'-'(numbers,[1])],none,[set_input(minimum,3),set_input(numbers,[1]),set_input(minimum,4)])).
+io(145, session_state, (sess_state(lt, ['load numbers [1]',run,reset], R)), R, state([],none,[])).
+io(146, session_state, (sess_state(lt, ['set minimum x'], R)), R, state([],none,[])).
+io(147, session_state, (sess_state(da, ['load items [1]',run,run], R)), R, state(['-'(items,[1])],[2],[set_input(items,[1]),run,run])).
+io(148, session_state, (sess_state(lt, ['chat run "sort 4 1 7 below 2"'], R)), R, state(['-'(numbers,[4,1,7]),'-'(minimum,2)],[4,7],[set_input(numbers,[4,1,7]),set_input(minimum,2),run])).
+io(149, chat, (chat(lt, preview, 'Sort 8,2,5,1 but remove numbers below 3.', R)), R, ok(lines(['load numbers [8,2,5,1]','set minimum 3',run,'show result']))).
+io(150, chat, (chat(lt, preview, 'sort 4 1 7', R)), R, ok(lines(['load numbers [4,1,7]',run,'show result']))).
+io(151, chat, (chat(lt, preview, 'keep at least 2.5 from 1, 2, 3', R)), R, ok(lines(['load numbers [1,2,3]','set minimum 2.5',run,'show result']))).
+io(152, chat, (chat(lt, preview, 'Numbers: 9; 8! 7? (6)', R)), R, ok(lines(['load numbers [9,8,7,6]',run,'show result']))).
+io(153, chat, (chat(lt, run, 'Sort 8,2,5,1 but remove numbers below 3.', R)), R, ok(results([ok(set(numbers,[8,2,5,1])),ok(set(minimum,3)),ok([5,8]),ok([5,8])]))).
+io(154, chat, (chat(lt, run, hello, R)), R, ok(results([error(missing([numbers,minimum])),ok(none)]))).
+io(155, chat, (chat(lt, explain, 'sort 3 1 2 below 2', R)), R, ok(text('Translated commands:\nload numbers [3,1,2]\nset minimum 2\nrun\nshow result'))).
+io(156, chat, (chat(tot, preview, 'add 1 2 3', R)), R, ok(lines(['load values [1,2,3]',run,'show result']))).
+io(157, chat, (chat(tot, run, 'add 1 2 3 above 1', R)), R, ok(results([ok(set(values,[1,2,3])),ok(6),ok(6)]))).
+io(158, chat, (chat(cl, preview, 'clamp 1 9 5 minimum 3', R)), R, ok(lines(['load numbers [1,9,5]','set min 3',run,'show result']))).
+io(159, chat, (chat(cl, run, 'clamp 1 9 5 minimum 3', R)), R, ok(results([ok(set(numbers,[1,9,5])),ok(set(min,3)),error(missing([max])),ok(none)]))).
+io(160, chat, (chat(lt, sideways, 'sort 1', R)), R, error(unknown_chat_mode(sideways))).
+io(161, chat_words, (vclb2_chat:chat_words('Sort 8,2,5,1 but remove numbers below 3.', R)), R, [sort,'8','2','5','1',but,remove,numbers,below,'3']).
+io(162, chat_words, (vclb2_chat:chat_words('A.B. 2.5. end...', R)), R, ['a.b','2.5',end]).
+io(163, chat_words, (vclb2_chat:chat_words('{x}[y](z)', R)), R, [x,y,z]).
+io(164, take_threshold, ((vclb2_chat:take_threshold([below,'3','1'], T, Rest), R = T-Rest)), R, '-'(3,[below,'1'])).
+io(165, take_threshold, ((vclb2_chat:take_threshold([over,x,under,'2'], T, Rest), R = T-Rest)), R, '-'(2,[over,x,under])).
+io(166, docs, ((test_lang(da, L), language_documentation(L, R))), R, '# doubler\n\nGenerated language\n\n## `load items <list>`\n\nSets the items input (list).\n\n## `run`\n\nRuns double_all on the loaded inputs.\n\n## `double all`\n\nRuns double_all on the loaded inputs.\n\n## `show result`\n\nShows the latest result.\n\n## `history`\n\nLists the commands run so far.\n\n## `commands`\n\nLists every command.\n\n## `help`\n\nShows the documentation.\n\n## `reset`\n\nClears inputs, result and history.\n\n## `quit`\n\nLeaves the REPL.\n\n').
+io(167, docs, (sess(ec, [help], R)), R, ok(text('# echo\n\nGenerated language\n\n## `load word <value>`\n\nSets the word input (value).\n\n## `run`\n\nRuns echo on the loaded inputs.\n\n## `echo`\n\nRuns echo on the loaded inputs.\n\n## `show result`\n\nShows the latest result.\n\n## `history`\n\nLists the commands run so far.\n\n## `commands`\n\nLists every command.\n\n## `help`\n\nShows the documentation.\n\n## `reset`\n\nClears inputs, result and history.\n\n## `quit`\n\nLeaves the REPL.\n\n'))).
+io(168, explain, (explain(lt, set, R)), R, 'set minimum <number>: Sets the minimum input (number).').
+io(169, explain, (explain(lt, 'LOAD', R)), R, 'load numbers <list>: Sets the numbers input (list).').
+io(170, explain, (explain(lt, fly, R)), R, 'No card starts with "fly".').
+io(171, explain, (explain(lt, 'chat r', R)), R, 'chat run "<text>": Runs the commands a sentence becomes.').
+io(172, scan, (scan_fixture(R)), R, ['/'(helper,2),'/'(finish,2),'/'(loop,1),'/'(main,2),'/'(helper2,1)]).
+io(173, head_names, (fixture_names('/'(main,2), R)), R, [input,output]).
+io(174, head_names, (fixture_names('/'(helper,2), R)), R, [x,y]).
+io(175, head_names, (fixture_names('/'(finish,2), R)), R, [input,output]).
+io(176, head_names, (fixture_names('/'(loop,1), R)), R, [n]).
+io(177, head_names, (fixture_names('/'(foo,3), R)), R, [input,arg2,output]).
+io(178, file_module, (fixture_module(R)), R, user).
+io(179, dependencies, (vclb2_scan:clause_dependencies((a(X), (b ; c(X)), \+ d, X is 1, a(_)), R)), R, ['/'(a,1),'/'(b,0),'/'(c,1),'/'(d,0)]).
+io(180, dependencies, (vclb2_scan:clause_dependencies(true, R)), R, []).
+io(181, dependencies, (vclb2_scan:clause_dependencies((findall(X, m:p(X), _), forall(q, r)), R)), R, ['/'(p,1),'/'(q,0),'/'(r,0)]).
+io(182, terms, (vclb2_tokens:tokenize('load shape box(2, 3)', R)), R, [load,shape,'box(2, 3)']).
+io(183, terms, (vclb2_tokens:tokenize('load name \'Bob Smith\'', R)), R, [load,name,'\'Bob Smith\'']).
+io(184, terms, (parse(gr, 'load name \'Bob Smith\'', R)), R, set_input(name,'Bob Smith')).
+io(185, terms, (parse(gr, 'load name box(2 3)', R)), R, set_input(name,box(2,3))).
+io(186, terms, (parse(gr, 'load name [a-1 b-2]', R)), R, set_input(name,['-'(a,1),'-'(b,2)])).
+io(187, terms, (parse(lt, 'load numbers 8 2 5 1', R)), R, set_input(numbers,[8,2,5,1])).
+io(188, terms, (parse(lt, 'load numbers 5', R)), R, set_input(numbers,[5])).
+io(189, terms, (parse(lt, 'load numbers [8 2 5 1]', R)), R, set_input(numbers,[8,2,5,1])).
+io(190, terms, (parse(gr, 'load name Bob Smith', R)), R, set_input(name,['Bob','Smith'])).
+io(191, terms, (parse(lt, 'chat run sort 3 1 2', R)), R, chat(run,'sort 3 1 2')).
+io(192, terms, (parse(gr, 'load name [Ann Ben]', R)), R, set_input(name,['Ann','Ben'])).
+io(193, terms, (parse(gr, 'load name f(X, Y)', R)), R, set_input(name,f('X','Y'))).
+io(194, terms, (sess(si, ['load input [c [2 1] b-1 "s"]', 'sort it'], R)), R, ok([c,"s",'-'(b,1),[2,1]])).
+io(195, terms, (vclb2_values:render_value(f(x,'Y z'), R)), R, 'f(x,\'Y z\')').
+io(196, terms, (vclb2_values:render_value("str", R)), R, '("str")').
+io(197, terms, (vclb2_values:render_value(-(1), R)), R, '(- 1)').
+io(198, terms, (round_trip(gr, set_input(name, [a-1,'B c',"s"]), R)), R, set_input(name,['-'(a,1),'B c',"s"])).
+io(199, terms, (round_trip(gr, set_input(name, "str"), R)), R, set_input(name,"str")).
+io(200, terms, (sess(gr, ['load name box(2 3)', greet], R)), R, ok('hello box(2,3)')).

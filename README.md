@@ -3,9 +3,17 @@
 Turns a Prolog predicate into a small command language. Each command is a
 **card**, and every language has docs, a chat translator and a REPL.
 
+It also has **VetusiaCard**, a LucianOS app for building chatbots by drag and
+drop in a HyperCard-style environment. Its chatbots run a Prolog algorithm's
+command language, and all of its Prolog runs on
+[pl2detlog](https://github.com/luciangreen/pl2detlog). See
+[VetusiaCard](#vetusiacard-the-web-app) below.
+
 This is a rewrite of
 [vetusiacardlanguagebuilder](https://github.com/luciangreen/vetusiacardlanguagebuilder)
 aimed at being more intuitive. It changes these things:
+
+- **Any term works as data,** and data can be space-delimited (see below).
 
 - **You name the arguments in the head.** Write
   `prepare_numbers(numbers, minimum, output)` and the cards become
@@ -24,7 +32,7 @@ aimed at being more intuitive. It changes these things:
   parsing, errors keep the state, totality and determinism, and more. The
   test suite has 200 I/O pairs plus a property check for each theorem.
 - **It has no extra library dependencies.** There's no `pcre` and no dicts;
-  it runs on plain SWI-Prolog (8.x or later).
+  it runs on SWI-Prolog and on the pl2detlog interpreter.
 
 ## Quick start
 
@@ -82,6 +90,25 @@ For `prepare_numbers(numbers, minimum, output)` with `chat(true)`:
 | `chat explain "<text>"` | Shows the same commands, with a heading. |
 | `chat run "<text>"` | Runs the commands, starting from a fresh state. |
 
+**Any term is data, and data can be space-delimited.** A value is written as
+Prolog writes it, and the items of lists and arguments of compounds can be
+separated by spaces instead of commas:
+
+| You type | The value |
+|---|---|
+| `load numbers [8,2,5,1]`, `load numbers [8 2 5 1]`, `load numbers 8 2 5 1` | `[8,2,5,1]` |
+| `load numbers 5` | `[5]` |
+| `load pairs [a-1 b-2]` | `[a-1,b-2]` |
+| `load shape box(2 3)`, `load shape box(2, 3)` | `box(2,3)` |
+| `load name 'Bob Smith'` | `'Bob Smith'` |
+| `load name Bob Smith` | `['Bob','Smith']` (several words make a list) |
+| `load name [Ann Ben]` | `['Ann','Ben']` (capitalised words are data, not variables) |
+| `chat run sort 3 1 2 below 2` | the text `'sort 3 1 2 below 2'` (no quotes needed) |
+
+Brackets and quotes keep a term together however it is spaced. Commands are
+always written back in the exact form (`load numbers [8,2,5,1]`), which parses
+to the same command (PROOFS.md, T3).
+
 **Argument types** come from the argument's name:
 - `number`: `minimum`, `maximum`, `min`, `max`, `threshold`, `limit`, `count`,
   `n`, `size`, `length`, `number`, `amount`.
@@ -108,7 +135,7 @@ is the output when there are two or more arguments.
 | `run_language_command(+L, +S0, +Text, -S, -Result)` | Runs one line. |
 | `session(+L, +Texts, -Result)` / `session(+L, +Texts, -State, -Result)` | Runs lines from a fresh state. |
 | `chat_to_commands(+L, +Mode, +Text, -Result)` | Mode is `preview`, `explain` or `run`. |
-| `language_commands(+L, -Syntaxes)`, `language_documentation(+L, -Markdown)`, `explain_language_command(+L, +Text, -Explanation)` | Card lists and docs. |
+| `language_commands(+L, -Syntaxes)`, `language_examples(+L, -Lines)`, `language_documentation(+L, -Markdown)`, `explain_language_command(+L, +Text, -Explanation)` | Card lists, an example line per card, and docs. |
 | `language_repl(+L)` | Starts the REPL. |
 | `save_language(+L, +File)`, `load_language(+File, -Lang)`, `build_language(+L, +Dir)` | Saves and loads a language. `build_language` writes `docs.md`, `commands.pl` and `language.pl`. |
 | `file_language(+File, +Name/Arity, +Options, -Lang)` | Loads a file and names the arguments from the first clause's head variables. |
@@ -125,6 +152,72 @@ is the output when there are two or more arguments.
 - `chat run` gives `ok(results(List))`.
 - A wrong argument gives `error(usage(Syntax))`, and an unknown line gives
   `error(unknown(Text))`.
+
+To run the algorithm somewhere else, define `vclb2_algorithm_hook(:Goal, -Res)` in
+`user` (Res is `true`, `false` or `caught`). VetusiaCard uses this hook to run each
+goal on pl2detlog's fastest route.
+
+## VetusiaCard: the web app
+
+VetusiaCard is this repo's LucianOS app (`index.html`, `app.js`, `web/`). Install it
+from **Apps › App Store** (id `vetusiacard`), or put this repo beside lucianos-web
+(`sources.json` maps `vetusiacard` to this repo's folder).
+
+**Edit mode** follows HyperCard:
+- **Cards** are the conversation's screens. Each card has what the bot says, with
+  `{name}` showing a saved answer.
+- Drag **Button**, **Field**, **Text** or **Image** from the toolbar onto a card,
+  move items by dragging them, and change them in the inspector.
+  - A field asks a question and saves the answer.
+  - A button can go to a card, run a command, run a Prolog or Starlog goal,
+    open a LucianOS app, or say something.
+- **Map** shows the cards as boxes with arrows for their links. Drag the boxes
+  to arrange them. To link a button, drag it from a box onto another card.
+- **Script** holds a card's Prolog:
+  - `on_card(Card, Vars, Say)` is something extra the bot says when the card
+    opens.
+  - `on_text(Card, Vars, Text, Say)` replies to typing that no button took.
+- **Algorithm** takes a Prolog file and ranks its predicates, most central
+  first. Choose one, name its arguments, and VCLB2 builds its command language.
+- **Export** gives:
+  - a web page of the chatbot that runs on its own;
+  - the stack (`.vcard.json`);
+  - a chatbot plug-in (`.vcplugin.json`);
+  - the algorithm.
+- Stacks are saved in `Documents/VetusiaCard/`. `examples/vetusiabot.vcard.json`
+  is the stack in the storyboard.
+
+**Run mode** is the chat:
+- a button for each of the card's replies;
+- the algorithm's **commands** as buttons:
+  - a whole command (`show result`, `prepare numbers`) runs when pressed;
+  - a command that takes values (`load numbers …`) puts its words in the box
+    for you to finish;
+- **examples** to try, one for each command;
+- a **Prolog** pane showing the route each goal ran on, and how long it took.
+
+**Prolog compiles and runs on pl2detlog, in the page.** It uses three
+interpreters:
+1. One runs VCLB2 (`prolog/vcweb.pl`), which parses commands and keeps the state.
+2. One runs only the algorithm.
+3. One runs only the cards' scripts.
+
+pl2detlog converts the algorithm and the scripts and runs each goal on its
+fastest exact route (C as JavaScript, Detlog MNN or Prolog), checking the
+answers against Prolog. The route chosen for a goal is remembered.
+
+**A Visual Starlog presentation becomes a plug-in for the LucianOS chatbot**
+when you open it, so VCLB isn't used for it:
+- The Starlog is read and worked out in Prolog (`prolog/vs2stack.pl`): `:` joins
+  text, `&` joins lists, `>>` chains.
+- Each slide becomes a card, with Next and Back buttons, a button for each
+  `run(Goal)` and `open(App)`, and what the character says.
+- In run mode, the stack talks through the one LucianOS chatbot. You can say
+  "next", "back" or a slide's name to it, or type in the chat pane.
+
+Tests: `npm test` runs the model, the chat runtime, and the engine on
+pl2detlog. Set `$PL2DETLOG`, or put `lucianos-web` or `pl2detlog` beside this
+repo.
 
 ## Folder loader
 
@@ -143,12 +236,15 @@ Use `set_base_paths/1` to change that.
 ## Tests and proofs
 
 ```sh
-swipl -q tests/run_tests.pl
+swipl -q tests/run_tests.pl                                   # SWI-Prolog
+node ../lucianos-web/web/lib/pl2detlog-run.js tests/run_tests.pl   # or pl2detlog (as .cjs)
 ```
 
-This runs the 200 I/O pairs in `tests/io_pairs.pl` and the 9 property checks
+This runs the 200 I/O pairs in `tests/io_pairs.pl` and the 10 property checks
 in `tests/properties.pl`, which match the theorems T1–T8 in `PROOFS.md`. It
 exits with status 1 if anything fails.
+
+On the pl2detlog interpreter, all 200 pairs and all 10 properties pass.
 
 The expected outputs come from `tests/oracle.py`, which is a second,
 separately written implementation of the rules. To change or add pairs, edit
@@ -171,6 +267,9 @@ src/docs.pl         Markdown docs, explain
 src/scan.pl         call-graph ranking, head argument names
 src/repl.pl         REPL
 src/loader.pl       folder loader (load.pl, load.sh)
+index.html, app.js  VetusiaCard, the LucianOS app
+web/                its stack model and chat runtime, and the pl2detlog engine
+prolog/             its Prolog: vcweb.pl (driver), vs2stack.pl (Visual Starlog), json_out.pl
 examples/           list_tools example
 tests/              runner, 200 I/O pairs, properties, oracle, fixture
 PROOFS.md           theorems and proofs

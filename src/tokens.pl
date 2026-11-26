@@ -4,11 +4,14 @@
 
 /** <module> Tokens
 
-A command line is split on white space, except that
-"double quoted text" and [bracketed, lists] are single tokens.
-Every token is an atom; quotes are removed.
+A command line is split on white space, except inside brackets
+( [ { and quotes ' " `, so a term such as box(2, 3), [1, 2, 3] or
+'Bob Smith' is one token, however it is spaced.  A token that is
+"double quoted" from its start is text: its quotes are removed.  Every
+token is an atom.
 
-Codes: 34 '"', 91 '[', 93 ']', white space 32 9 10 13.
+Codes: 34 '"', 39 ', 96 `, 92 \, 40 ( 91 [ 123 {, 41 ) 93 ] 125 },
+white space 32 9 10 13.
 */
 
 :- use_module(library(lists)).
@@ -43,19 +46,27 @@ token([34|Cs], Token, After) :-
     ;   Token = Cs,                     % unterminated quote: rest of line
         After = []
     ).
-token([91|Cs], [91|Token], After) :-
-    !,
-    bracket(Cs, 1, Token, After).
 token(Cs, Token, After) :-
-    word(Cs, Token, After).
+    chunk(Cs, 0, none, Token, After).
 
-%   bracket(+Codes, +Depth, -Token, -After): read to the matching ].
-bracket([], _, [], []).
-bracket([93|Cs], 1, [93], Cs) :- !.
-bracket([93|Cs], D, [93|T], A) :- !, D1 is D - 1, bracket(Cs, D1, T, A).
-bracket([91|Cs], D, [91|T], A) :- !, D1 is D + 1, bracket(Cs, D1, T, A).
-bracket([C|Cs], D, [C|T], A) :- bracket(Cs, D, T, A).
-
-word([], [], []).
-word([C|Cs], [], [C|Cs]) :- white(C), !.
-word([C|Cs], [C|T], A) :- word(Cs, T, A).
+%   chunk(+Codes, +Depth, +Quote, -Token, -After)
+%   Up to white space outside brackets and quotes (or the end).
+chunk([], _, _, [], []).
+chunk([C|Cs], D, Q, Token, After) :-
+    (   Q \== none
+    ->  (   C =:= 92, Cs = [C2|Cs2]
+        ->  Token = [C, C2|T], chunk(Cs2, D, Q, T, After)
+        ;   C =:= Q
+        ->  Token = [C|T], chunk(Cs, D, none, T, After)
+        ;   Token = [C|T], chunk(Cs, D, Q, T, After)
+        )
+    ;   white(C), D =:= 0
+    ->  Token = [], After = [C|Cs]
+    ;   memberchk(C, [34, 39, 96])
+    ->  Token = [C|T], chunk(Cs, D, C, T, After)
+    ;   memberchk(C, [40, 91, 123])
+    ->  D1 is D + 1, Token = [C|T], chunk(Cs, D1, none, T, After)
+    ;   memberchk(C, [41, 93, 125])
+    ->  D1 is max(0, D - 1), Token = [C|T], chunk(Cs, D1, none, T, After)
+    ;   Token = [C|T], chunk(Cs, D, none, T, After)
+    ).

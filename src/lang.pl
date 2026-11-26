@@ -29,7 +29,7 @@ or variables, in which case arg_names(Names) or the default names
 %!  make_language(+Name, :Algorithm, +Options, -Lang) is det.
 make_language(Name, Algorithm, Options,
               lang(Name, Module, Pred, ArgNames, Inputs, Output, Cards, Options)) :-
-    strip_module(Algorithm, Module, Head),
+    algorithm_parts(Algorithm, Module, Head),
     must_be(callable, Head),
     Head =.. [Pred|Args],
     length(Args, Arity),
@@ -41,6 +41,10 @@ make_language(Name, Algorithm, Options,
     ),
     split_io(ArgNames, Inputs, Output),
     build_cards(Pred, Inputs, Options, Cards).
+
+%   algorithm_parts(+Algorithm, -Module, -Head): M:Head, or Head in user
+algorithm_parts(Alg, M, H) :- nonvar(Alg), Alg = M0:H0, !, ( var(H0) -> M = M0, H = H0 ; H0 = _:_ -> algorithm_parts(H0, M, H) ; M = M0, H = H0 ).
+algorithm_parts(H, user, H).
 
 pick_name(A, _, A) :- atom(A), !.
 pick_name(_, D, D).

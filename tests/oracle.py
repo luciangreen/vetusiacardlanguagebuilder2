@@ -24,7 +24,13 @@ def q(a):
     return "'" + a.replace("\\", "\\\\").replace("'", "\\'").replace("\n", "\\n").replace("\t", "\\t") + "'"
 
 
+class S(str):
+    """A Prolog string."""
+
+
 def pl(t):
+    if isinstance(t, S):
+        return '"' + t.replace("\\", "\\\\").replace('"', '\\"') + '"'
     if isinstance(t, bool):
         raise TypeError(t)
     if isinstance(t, int):
@@ -174,14 +180,15 @@ def render_value(v):
 
 
 def tokenize(text):
+    """White space splits, except inside ( [ { and quotes; a token that
+    starts with a double quote is text (quotes removed)."""
     toks, i, n = [], 0, len(text)
     while True:
         while i < n and text[i] in WS:
             i += 1
         if i >= n:
             return toks
-        c = text[i]
-        if c == '"':
+        if text[i] == '"':
             j = text.find('"', i + 1)
             if j < 0:
                 toks.append(text[i + 1:])
@@ -189,28 +196,28 @@ def tokenize(text):
             else:
                 toks.append(text[i + 1:j])
                 i = j + 1
-        elif c == "[":
-            depth, j = 1, i + 1
-            while j < n:
-                if text[j] == "]":
-                    if depth == 1:
-                        break
-                    depth -= 1
-                elif text[j] == "[":
-                    depth += 1
-                j += 1
-            if j < n:
-                toks.append(text[i:j + 1])
-                i = j + 1
-            else:
-                toks.append(text[i:])
-                i = n
-        else:
-            j = i
-            while j < n and text[j] not in WS:
-                j += 1
-            toks.append(text[i:j])
-            i = j
+            continue
+        j, depth, quote = i, 0, None
+        while j < n:
+            c = text[j]
+            if quote:
+                if c == "\\" and j + 1 < n:
+                    j += 2
+                    continue
+                if c == quote:
+                    quote = None
+            elif c in WS and depth == 0:
+                break
+            elif c in "\"'`":
+                quote = c
+            elif c in "([{":
+                depth += 1
+            elif c in ")]}":
+                depth = max(0, depth - 1)
+            j += 1
+        toks.append(text[i:j])
+        i = j
+
 
 # ---------------------------------------------------------------- cards
 

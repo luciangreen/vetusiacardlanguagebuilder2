@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VetusiaCard</title>
+  <link rel="stylesheet" href="/shared/style.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="bar vc-bar">
+    <h1>VetusiaCard</h1>
+    <input id="title" class="vc-title" aria-label="Stack title" value="VetusiaBot">
+    <span class="spacer"></span>
+    <nav class="vc-tools" aria-label="Tools">
+      <button id="new" title="A new stack">New</button>
+      <button id="open" title="Open a stack, a Prolog algorithm or a Visual Starlog presentation">Open…</button>
+      <button id="save" title="Save the stack">Save</button>
+      <span class="sep"></span>
+      <button id="addCard" title="Add a card">＋ Card</button>
+      <button class="pal" draggable="true" data-el="button" title="Drag onto the card, or click to add">▭ Button</button>
+      <button class="pal" draggable="true" data-el="field" title="A question whose answer is saved">⌨ Field</button>
+      <button class="pal" draggable="true" data-el="text" title="More text the bot says">¶ Text</button>
+      <button class="pal" draggable="true" data-el="image" title="A picture">▣ Image</button>
+      <span class="sep"></span>
+      <select id="export" aria-label="Export">
+        <option value="">Export…</option>
+        <option value="html">Web (HTML)</option>
+        <option value="stack">VetusiaCard stack (.vcard.json)</option>
+        <option value="plugin">Chatbot plug-in (.vcplugin.json)</option>
+        <option value="pl">Algorithm (.pl)</option>
+      </select>
+      <button id="mode" class="primary" title="Test the chatbot">▶ Run</button>
+    </nav>
+  </header>
+  <main class="vc">
+    <nav class="panel vc-cards" aria-label="Cards">
+      <div class="vc-head"><span>Cards</span><button id="plus" class="mini" title="Add a card">＋</button></div>
+      <ol id="cardList"></ol>
+      <p class="quiet vc-hint">Drag cards to reorder. The first card with ★ starts the chat.</p>
+    </nav>
+    <section id="work" class="vc-work">
+      <div class="vc-tabs" role="tablist">
+        <button role="tab" data-view="card" class="on">Card</button>
+        <button role="tab" data-view="map">Map</button>
+        <button role="tab" data-view="script">Script</button>
+        <button role="tab" data-view="algorithm">Algorithm</button>
+      </div>
+      <div id="view" class="vc-view"></div>
+    </section>
+    <aside id="inspector" class="panel vc-inspector" aria-label="Inspector"></aside>
+    <section id="run" class="vc-run" hidden>
+      <div class="vc-chat">
+        <div class="vc-chathead"><span class="vc-bot" id="runBot"></span><span id="runTitle"></span><span class="spacer"></span><button id="restart" class="mini">Restart</button></div>
+        <div id="log" class="vc-log" aria-live="polite"></div>
+        <div id="replies" class="vc-chips" aria-label="Replies"></div>
+        <form id="say" class="vc-say"><input id="sayIn" type="text" autocomplete="off" placeholder="Type your message…" aria-label="Your message"><button class="primary">Send</button></form>
+      </div>
+      <aside class="panel vc-helpers">
+        <h2>Commands</h2>
+        <p class="quiet" id="noCommands">Give the stack an algorithm (Algorithm tab) for commands.</p>
+        <div id="shortcuts" class="vc-chips"></div>
+        <h2>Examples</h2>
+        <ul id="examples" class="vc-examples"></ul>
+        <h2>Prolog</h2>
+        <div id="trace" class="vc-trace quiet">Prolog runs on pl2detlog in this page: each goal on its fastest route.</div>
+      </aside>
+    </section>
+  </main>
+  <p id="status" class="quiet vc-status" aria-live="polite"></p>
+  <input id="fileIn" type="file" accept=".json,.pl,.pro" hidden>
+  <dialog id="dlg" class="vc-dlg"></dialog>
+</body>
+</html>

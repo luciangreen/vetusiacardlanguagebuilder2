@@ -5,6 +5,7 @@ property_name(t1_names_valid).
 property_name(t1_names_idempotent).
 property_name(t2_tokenize_words).
 property_name(t3_round_trip).
+property_name(t3_examples_parse).
 property_name(t4_error_keeps_state).
 property_name(t5_history_grows).
 property_name(t6_execute_total_det).
@@ -31,7 +32,7 @@ prop(t1_names_idempotent) :-
              vclb2_names:normalise_name(N, N2),
              N2 == N )).
 
-plain_words([[load], [load, numbers, x], [a, b, c, d], [run, it], ['X1', y2]]).
+plain_words([[load], [load, numbers, x], [a, b, c, d], [run, it], ['X1', y2], ['f(a, b)', '[1 2]', x], ['\'B c\'']]).
 
 prop(t2_tokenize_words) :-
     plain_words(Ws),
@@ -49,6 +50,14 @@ sample_value(list, [a, 4]).
 sample_value(value, word).
 sample_value(value, 7).
 sample_value(value, [1]).
+sample_value(value, f(x, 'Y z')).
+sample_value(value, [a-1, "s", g([])]).
+sample_value(value, "str").
+sample_value(value, 'Bob Smith').
+sample_value(value, -(1)).
+sample_value(value, 'Capital').
+sample_value(value, '7').
+sample_value(list, [[1, 2], f(a), 'x y']).
 sample_value(text, 'sort 3 1 2').
 
 lang_key(K) :- member(K, [lt, da, tot, gr, cl, ec, si, cb, an]).
@@ -63,6 +72,11 @@ prop(t3_round_trip) :-
              vclb2_cards:render_command(Cards, C, Text),
              vclb2_parse:parse_command(Cards, Text, Back),
              Back == C )).
+
+prop(t3_examples_parse) :-
+    forall(( lang_key(K), test_lang(K, L), language_examples(L, Es), member(E, Es) ),
+           ( vclb2_lang:lang_cards(L, Cards),
+             vclb2_parse:parse_command(Cards, E, _) )).
 
 sample_command(set_input(numbers, [1, 2])).
 sample_command(set_input(numbers, nope)).

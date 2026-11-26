@@ -1,0 +1,12 @@
+{
+  "name": "vetusiacardlanguagebuilder2",
+  "version": "2.0.0",
+  "description": "VCLB2: Prolog algorithms as card languages, and VetusiaCard, a HyperCard-style chatbot editor for LucianOS that runs them on pl2detlog.",
+  "type": "module",
+  "private": true,
+  "license": "BSD-3-Clause",
+  "scripts": {
+    "test": "node --test tests/web/*.test.mjs",
+    "test:prolog": "swipl -q tests/run_tests.pl"
+  }
+}

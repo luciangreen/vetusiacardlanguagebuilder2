@@ -57,7 +57,12 @@ explain(Key, Text, E) :- test_lang(Key, L), explain_language_command(L, Text, E)
 semi(Goal, Result) :- ( call(Goal) -> Result = yes ; Result = no ).
 
 :- prolog_load_context(directory, D), assertz(test_dir(D)).
-fixture(File) :- test_dir(D), atom_concat(D, '/fixtures/sample.pl', File).
+fixture(File) :-
+    test_dir(D),
+    member(Rel, ['/fixtures/sample.pl', '/tests/fixtures/sample.pl']),
+    atom_concat(D, Rel, File),
+    exists_file(File),
+    !.
 scan_fixture(Ranked) :- fixture(F), vclb2_scan:scan_file(F, Ranked).
 fixture_names(PI, Names) :- fixture(F), vclb2_scan:read_clauses(F, Cs), vclb2_scan:head_arg_names(Cs, PI, Names).
 fixture_module(M) :- fixture(F), vclb2_scan:file_module(F, M).

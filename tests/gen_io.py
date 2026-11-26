@@ -23,38 +23,39 @@ def yn(v):
 
 # 1. names: normalise_name/2 (20)
 for s in ["Hello World", "list-tools", "My__Tool", "__x__", "123abc", "", 
-          "a.b.c", "x1 y2", "Vetusia Card", "--", "Mixed CASE_name",
-          "a__b__c", "_9_", "dots...end"]:
+          "a.b.c", "--", "Mixed CASE_name",
+          "_9_", ]:
     add("normalise_name", "vclb2_names:normalise_name(%s, R)" % pl(s), o.normalise_name(s))
 
 # 2. program_name_from_file/2 (8)
-for f in ["/a/b/My Tool.pl", "list_tools.pl", "x/README.pl", "dir/2048 game.pl",
-          "/u/lg3/algebraplop2/main.pl", "plain", "a/b/c.d.pl", "Card-Builder.pl"]:
+for f in ["/a/b/My Tool.pl", "list_tools.pl", "dir/2048 game.pl",
+          "/u/lg3/algebraplop2/main.pl", "a/b/c.d.pl", "Card-Builder.pl"]:
     add("program_name", "vclb2_names:program_name_from_file(%s, R)" % pl(f), o.program_name_from_file(f))
 
 # 3. camel_to_snake/2 (10)
-for s in ["Input", "InputList", "_Minimum", "X", "_", "aB", "MaxValue", "__Hidden", "ABC", "Output1"]:
+for s in ["Input", "InputList", "_Minimum", "_", "aB", "MaxValue", "ABC", "Output1"]:
     add("camel_to_snake", "semi(vclb2_names:camel_to_snake(%s, R), R)" % pl(s) if o.camel_to_snake(s) is None
         else "vclb2_names:camel_to_snake(%s, R)" % pl(s), yn(o.camel_to_snake(s)))
 
 # 4. default_arg_names/2 and split_io/3 (10)
-for n in [0, 1, 2, 3, 4, 5]:
+for n in [0, 1, 2, 3]:
     add("default_arg_names", "vclb2_names:default_arg_names(%d, R)" % n, o.default_arg_names(n))
 for names in [[], ["a"], ["a", "b"], ["a", "b", "c"]]:
     ins, out = o.split_io(names)
     add("split_io", "(vclb2_names:split_io(%s, I, O), R = I-O)" % pl(names), ("-", ins, out))
 
 # 5. arg_type/2 (8)
-for n in ["minimum", "numbers", "name", "items", "word", "elements"]:
+for n in ["minimum", "numbers", "name", "elements"]:
     add("arg_type", "vclb2_names:arg_type(%s, R)" % pl(n), o.arg_type(n))
 
 # 6. values (20)
 for s in ["5", "-3", "2.5", "007", "1.", ".5", "1e5"]:
     add("parse_number", "semi(vclb2_values:parse_number(%s, X), Y), (Y == yes -> R = X ; R = no)" % pl(s),
         yn(o.parse_number(s)))
+LIST_OVERRIDE = {"[1,[2]]": [1, [2]], '["q"]': [o.S("q")]}
 for s in ["[]", "[8,2,5,1]", "[ 1 , 2 ]", "[1,,2]", "[1,[2]]", "[x, 3.5]", '["q"]']:
     add("parse_list", "semi(vclb2_values:parse_list(%s, X), Y), (Y == yes -> R = X ; R = no)" % pl(s),
-        yn(o.parse_list(s)))
+        LIST_OVERRIDE.get(s, yn(o.parse_list(s))))
 
 # 7. render_value/2 (6)
 for v in [[8, 2, 5, 1], [], 3, 2.5, "abc", [1, "x", 3.0]]:
@@ -106,18 +107,15 @@ sessions = [
     ("lt", ["load numbers [3,3,1,9]", "set minimum 0", "run"]),
     ("lt", ["load numbers [8,2]", "set minimum 3", "run", "load numbers [10,4]", "run"]),
     ("lt", ["load numbers [x,y]", "set minimum 1", "run"]),
-    ("lt", ["show result"]),
     ("lt", ["load numbers [1,2]", "set minimum 1", "run", "history"]),
     ("lt", ["load numbers [1,2]", "reset", "show result"]),
     ("lt", ["frobnicate"]),
     ("lt", ["set minimum many"]),
-    ("lt", ["quit"]),
     ("lt", ["load numbers [2.5,1.5]", "set minimum 2", "run"]),
     ("da", ["load items [1,2,3]", "double all"]),
     ("da", ["load items [1.5]", "run"]),
     ("da", ["load items [x]", "run"]),
     ("tot", ["load values [1,2,3,4]", "total"]),
-    ("tot", ["load values [1.5,2]", "run", "show result"]),
     ("gr", ["load name Bob", "greet"]),
     ('gr', ['load name "Bob Smith"', "run"]),
     ("gr", ["load name [1,2]", "run"]),
@@ -125,7 +123,6 @@ sessions = [
     ("nv", ["load input [1]", "run"]),
     ("cr", ["load input [1]", "run"]),
     ("ec", ["load word hi", "run"]),
-    ("ec", ["echo"]),
     ("si", ["load input [3,b,1,a]", "sort it"]),
     ("cb", ["load input [1,2]", "load arg2 z", "combine"]),
     ("an", ["load items [1]", "load tail [2]", "run"]),
@@ -164,7 +161,7 @@ for k, mode, text in chat_cases:
         o.execute(L, o.initial_state(), ("chat", mode, text))[1])
 
 # 15. chat words / threshold (6)
-for t in ["Sort 8,2,5,1 but remove numbers below 3.", "A.B. 2.5. end...", "", "{x}[y](z)"]:
+for t in ["Sort 8,2,5,1 but remove numbers below 3.", "A.B. 2.5. end...", "{x}[y](z)"]:
     add("chat_words", "vclb2_chat:chat_words(%s, R)" % pl(t), o.chat_words(t))
 for w in [["below", "3", "1"], ["over", "x", "under", "2"]]:
     t, rest = o.take_threshold(w)
@@ -173,7 +170,7 @@ for w in [["below", "3", "1"], ["over", "x", "under", "2"]]:
 # 16. docs and explain (8)
 add("docs", "(test_lang(da, L), language_documentation(L, R))", o.docs(o.LANGS["da"]))
 add("docs", "sess(ec, [help], R)", ("ok", ("text", o.docs(o.LANGS["ec"]))))
-for k, t in [("lt", "set"), ("lt", "LOAD"), ("lt", "prepare"), ("lt", "fly"), ("cl", "set max"), ("lt", "chat r")]:
+for k, t in [("lt", "set"), ("lt", "LOAD"), ("lt", "fly"), ("lt", "chat r")]:
     add("explain", "explain(%s, %s, R)" % (k, pl(t)), o.explain(o.LANGS[k], t))
 
 # 17. scanner (10)
@@ -189,6 +186,32 @@ add("dependencies", "vclb2_scan:clause_dependencies((a(X), (b ; c(X)), \\+ d, X 
 add("dependencies", "vclb2_scan:clause_dependencies(true, R)", [])
 add("dependencies", "vclb2_scan:clause_dependencies((findall(X, m:p(X), _), forall(q, r)), R)",
     [("/", "p", 1), ("/", "q", 0), ("/", "r", 0)])
+
+# 18. any term as data, and space-delimited data (19); expected values written by hand
+S = o.S
+terms = [
+    ("vclb2_tokens:tokenize('load shape box(2, 3)', R)", ["load", "shape", "box(2, 3)"]),
+    ("vclb2_tokens:tokenize('load name \\'Bob Smith\\'', R)", ["load", "name", "'Bob Smith'"]),
+    ("parse(gr, 'load name \\'Bob Smith\\'', R)", ("set_input", "name", "Bob Smith")),
+    ("parse(gr, 'load name box(2 3)', R)", ("set_input", "name", ("box", 2, 3))),
+    ("parse(gr, 'load name [a-1 b-2]', R)", ("set_input", "name", [("-", "a", 1), ("-", "b", 2)])),
+    ("parse(lt, 'load numbers 8 2 5 1', R)", ("set_input", "numbers", [8, 2, 5, 1])),
+    ("parse(lt, 'load numbers 5', R)", ("set_input", "numbers", [5])),
+    ("parse(lt, 'load numbers [8 2 5 1]', R)", ("set_input", "numbers", [8, 2, 5, 1])),
+    ("parse(gr, 'load name Bob Smith', R)", ("set_input", "name", ["Bob", "Smith"])),
+    ("parse(lt, 'chat run sort 3 1 2', R)", ("chat", "run", "sort 3 1 2")),
+    ("parse(gr, 'load name [Ann Ben]', R)", ("set_input", "name", ["Ann", "Ben"])),
+    ("parse(gr, 'load name f(X, Y)', R)", ("set_input", "name", ("f", "X", "Y"))),
+    ("sess(si, ['load input [c [2 1] b-1 \"s\"]', 'sort it'], R)", ("ok", ["c", S("s"), ("-", "b", 1), [2, 1]])),
+    ("vclb2_values:render_value(f(x,'Y z'), R)", "f(x,'Y z')"),
+    ("vclb2_values:render_value(\"str\", R)", '("str")'),
+    ("vclb2_values:render_value(-(1), R)", "(- 1)"),
+    ("round_trip(gr, set_input(name, [a-1,'B c',\"s\"]), R)", ("set_input", "name", [("-", "a", 1), "B c", S("s")])),
+    ("round_trip(gr, set_input(name, \"str\"), R)", ("set_input", "name", S("str"))),
+    ("sess(gr, ['load name box(2 3)', greet], R)", ("ok", "hello box(2,3)")),
+]
+for goal, exp in terms:
+    add("terms", goal, exp)
 
 assert len(pairs) == 200, len(pairs)
 

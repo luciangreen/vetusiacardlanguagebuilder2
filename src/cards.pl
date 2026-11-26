@@ -3,7 +3,8 @@
     card_syntax/2,
     cards_syntax/2,
     command_term/3,
-    render_command/3
+    render_command/3,
+    card_example/2
 ]).
 
 /** <module> Cards
@@ -105,3 +106,17 @@ render_command(Cards, Command, Text) :-
 
 render_arg(text, V, A) :- !, format(atom(A), '"~w"', [V]).
 render_arg(_, V, A) :- render_value(V, A).
+
+%!  card_example(+Card, -Text) is det.
+%
+%   An example line for a card, with sample values of its types:
+%   'load numbers [8,2,5,1]', 'set minimum 3', 'chat run "sort 3 1 2 below 2"'.
+card_example(card(_, Words, Types, _), Text) :-
+    maplist(example_value, Types, Values),
+    append(Words, Values, All),
+    atomic_list_concat(All, ' ', Text).
+
+example_value(list, '[8,2,5,1]').
+example_value(number, '3').
+example_value(value, hello).
+example_value(text, '"sort 8 2 5 1 below 3"').

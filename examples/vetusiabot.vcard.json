@@ -1,0 +1,126 @@
+{
+  "format": "vetusiacard/1",
+  "title": "VetusiaBot",
+  "bot": {
+    "name": "VetusiaBot"
+  },
+  "start": "Welcome",
+  "cards": [
+    {
+      "name": "Welcome",
+      "text": "Hello! I'm VetusiaBot. How can I help you today?",
+      "say": "",
+      "x": 300,
+      "y": 30,
+      "next": "",
+      "script": "",
+      "elements": [
+        {
+          "type": "button",
+          "x": 20,
+          "y": 150,
+          "label": "Ask a Question",
+          "action": {
+            "go": "Ask Name"
+          }
+        },
+        {
+          "type": "button",
+          "x": 190,
+          "y": 150,
+          "label": "Tell Me a Joke",
+          "action": {
+            "go": "Tell Joke"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Ask Name",
+      "text": "Before we start…",
+      "say": "",
+      "x": 60,
+      "y": 200,
+      "next": "Main Menu",
+      "script": "",
+      "elements": [
+        {
+          "type": "field",
+          "x": 20,
+          "y": 110,
+          "label": "What is your name?",
+          "var": "name"
+        }
+      ]
+    },
+    {
+      "name": "Main Menu",
+      "text": "Nice to meet you, {name}! What would you like to do?",
+      "say": "",
+      "x": 300,
+      "y": 200,
+      "next": "",
+      "script": "",
+      "elements": [
+        {
+          "type": "button",
+          "x": 20,
+          "y": 150,
+          "label": "Tell a Joke",
+          "action": {
+            "go": "Tell Joke"
+          }
+        },
+        {
+          "type": "button",
+          "x": 190,
+          "y": 150,
+          "label": "Goodbye",
+          "action": {
+            "go": "Goodbye"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tell Joke",
+      "text": "",
+      "say": "",
+      "x": 540,
+      "y": 200,
+      "next": "",
+      "script": "% What the bot says on this card, worked out in Prolog (pl2detlog runs it).\non_card('Tell Joke', _Vars, Say) :-\n    Jokes = [\"Why did the developer go broke? Because he used up all his cache!\",\n             \"Why do Prolog programmers like trees? They are good at backtracking.\"],\n    length(Jokes, N), I is 1 + random(N), nth1(I, Jokes, Say).\n",
+      "elements": [
+        {
+          "type": "button",
+          "x": 20,
+          "y": 150,
+          "label": "Another",
+          "action": {
+            "go": "Tell Joke"
+          }
+        },
+        {
+          "type": "button",
+          "x": 190,
+          "y": 150,
+          "label": "Main Menu",
+          "action": {
+            "go": "Main Menu"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Goodbye",
+      "text": "Goodbye{name, }! Have a great day!",
+      "say": "",
+      "x": 780,
+      "y": 200,
+      "next": "",
+      "script": "",
+      "elements": []
+    }
+  ],
+  "algorithm": null
+}

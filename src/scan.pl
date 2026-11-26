@@ -62,9 +62,11 @@ pi_score(PI, Entries, Score) :-
     length(In, NIn),
     Score is NIn * 5 + NOut * 2 + ClauseCount.
 
+predicate_indicator(Goal, PI) :-
+    nonvar(Goal), Goal = _:Plain, !,
+    predicate_indicator(Plain, PI).
 predicate_indicator(Goal, Name/Arity) :-
-    strip_module(Goal, _, Plain),
-    functor(Plain, Name, Arity).
+    functor(Goal, Name, Arity).
 
 %!  clause_dependencies(+Body, -PIs) is det.
 %

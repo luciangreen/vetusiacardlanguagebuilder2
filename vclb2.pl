@@ -3,6 +3,7 @@
     make_language/4,
     language/2,
     language_commands/2,
+    language_examples/2,
     language_documentation/2,
     explain_language_command/3,
     run_language_command/5,
@@ -78,6 +79,15 @@ language_commands(L0, Syntaxes) :-
     language(L0, L),
     lang_cards(L, Cards),
     cards_syntax(Cards, Syntaxes).
+
+%!  language_examples(+LangOrName, -Examples) is det.
+%
+%   One example line per card (the two run cards give one each).
+language_examples(L0, Examples) :-
+    language(L0, L),
+    lang_cards(L, Cards),
+    maplist(card_example, Cards, Examples0),
+    list_to_set(Examples0, Examples).
 
 language_documentation(L0, Doc) :-
     language(L0, L),

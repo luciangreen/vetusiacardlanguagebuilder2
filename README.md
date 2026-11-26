@@ -155,7 +155,7 @@ is the output when there are two or more arguments.
 
 To run the algorithm somewhere else, define `vclb2_algorithm_hook(:Goal, -Res)` in
 `user` (Res is `true`, `false` or `caught`). VetusiaCard uses this hook to run each
-goal on pl2detlog's fastest route.
+goal compiled to C by pl2detlog.
 
 ## VetusiaCard: the web app
 
@@ -196,15 +196,25 @@ from **Apps › App Store** (id `vetusiacard`), or put this repo beside lucianos
 - **examples** to try, one for each command;
 - a **Prolog** pane showing the route each goal ran on, and how long it took.
 
-**Prolog compiles and runs on pl2detlog, in the page.** It uses three
-interpreters:
+**Prolog is compiled to C.** It uses three pl2detlog interpreters in the page:
 1. One runs VCLB2 (`prolog/vcweb.pl`), which parses commands and keeps the state.
 2. One runs only the algorithm.
 3. One runs only the cards' scripts.
 
-pl2detlog converts the algorithm and the scripts and runs each goal on its
-fastest exact route (C as JavaScript, Detlog MNN or Prolog), checking the
-answers against Prolog. The route chosen for a goal is remembered.
+Each goal of the algorithm or a script is compiled to C (pl2detlog's `toC`
+export of the goal's Detlog MNN conversion), and its first run is checked
+against Prolog. Where it runs:
+- **Native C** when the page's host offers a C compiler (`globalThis.VC_NATIVE_C`
+  with `{ compile(code), run(handle, args) }`; the Node tests use `cc`).
+- Otherwise **pl2detlog's C route in JavaScript** (`C (JS)`), because a browser
+  has no C compiler. A goal whose predicates have no C mode there (a closure such
+  as `include/3`) runs on the Detlog MNN, but it does compile and run as native C.
+- **Prolog**, when a goal can't be converted (one with side effects such as
+  `random/1` or `assert/1`), or when the C route's answer differs from Prolog's.
+  The trace says why.
+
+In run mode, the Prolog pane shows each goal's route. **Show C** opens the C
+program it compiled to, and **Export › Algorithm compiled to C** downloads it.
 
 **A Visual Starlog presentation becomes a plug-in for the LucianOS chatbot**
 when you open it, so VCLB isn't used for it:
@@ -216,7 +226,7 @@ when you open it, so VCLB isn't used for it:
   "next", "back" or a slide's name to it, or type in the chat pane.
 
 Tests: `npm test` runs the model, the chat runtime, and the engine on
-pl2detlog. Set `$PL2DETLOG`, or put `lucianos-web` or `pl2detlog` beside this
+pl2detlog, including native C when `cc`, `gcc` or `clang` is installed. Set `$PL2DETLOG`, or put `lucianos-web` or `pl2detlog` beside this
 repo.
 
 ## Folder loader

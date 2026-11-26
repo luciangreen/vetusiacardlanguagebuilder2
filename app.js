@@ -6,7 +6,8 @@
 // to finish typing), and examples.
 //
 // Prolog runs on pl2detlog in the page: VCLB2 on one interpreter, the algorithm and the scripts each
-// on their own, so pl2detlog compiles each and runs every goal on its fastest exact route.
+// on their own, so pl2detlog compiles each goal to C and runs it as C (native C where the host
+// offers a C compiler, otherwise its C route in JavaScript), checked against Prolog.
 // A Visual Starlog presentation is converted into cards (not run through VCLB) and runs as a
 // plug-in of the LucianOS chatbot.
 import { api } from '/shared/api.js';
@@ -239,7 +240,7 @@ function linkDrag(ev, from, port, box, svg, nodes) {
 // ---------------------------------------------------------------- Script view
 function scriptView() {
   const c = card();
-  const ta = el('textarea', { spellcheck: 'false', 'aria-label': `Prolog script of ${c.name}`, value: c.script, placeholder: `% Prolog for the card "${c.name}". pl2detlog compiles it and runs it on its fastest route.`, oninput: (e) => { c.script = e.target.value; changed(); } });
+  const ta = el('textarea', { spellcheck: 'false', 'aria-label': `Prolog script of ${c.name}`, value: c.script, placeholder: `% Prolog for the card "${c.name}". pl2detlog compiles it to C.`, oninput: (e) => { c.script = e.target.value; changed(); } });
   const q = (s) => `'${s.replace(/'/g, "\\'")}'`;
   const insert = (t) => { ta.value = `${ta.value.replace(/\s*$/, '')}${ta.value.trim() ? '\n\n' : ''}${t}`; c.script = ta.value; changed(); };
   const out = el('pre', { class: 'vc-cmds' }, 'Hooks (all optional):\n  on_card(Card, Vars, Say)          what the bot also says when the card opens\n  on_text(Card, Vars, Text, Say)    a reply to what the user typed that no button took\nVars is a list of Name-Value pairs: the answers saved by fields, e.g. [name-\'Ann\'].');
@@ -257,7 +258,7 @@ async function checkScripts(out) {
   try {
     const e = await loadEngine();
     e.setScripts(scriptsProgram(stack));
-    out.textContent = e.scripts.loadError ? `Mistake: ${e.scripts.loadError}` : 'The scripts read correctly. Each hook runs on the fastest route pl2detlog finds for it (shown in Run mode).';
+    out.textContent = e.scripts.loadError ? `Mistake: ${e.scripts.loadError}` : 'The scripts read correctly. Each hook is compiled to C when it runs (Run mode shows the route, and Show C the program).';
   } catch (err) { out.textContent = err.message; }
 }
 
@@ -412,6 +413,26 @@ function say(text, who = 'bot') {
   log.append(el('div', { class: `vc-m ${who}` }, text));
   log.scrollTop = log.scrollHeight;
 }
+let lastC = null;   // the last algorithm goal, for Export › C program
+function traceRun(label, r, which, goal = label) {
+  trace(`${label}\n  ${r.ok === false ? 'failed' : 'ran'} on ${r.route} in ${r.ms} ms${r.why ? ` (${r.why})` : ''}${r.error ? ` – ${r.error}` : ''}`);
+  if (r.route !== 'Prolog') $('trace').append(el('button', { type: 'button', class: 'mini', onclick: () => showC(which, goal) }, 'Show C'), '\n');
+}
+
+async function showC(which, goal) {
+  const dlg = $('dlg');
+  dlg.textContent = '';
+  let code = null, why = null;
+  try { ({ code, why } = (await loadEngine()).cSource(which, goal)); } catch (err) { why = err.message; }
+  dlg.append(el('h3', {}, 'Compiled to C'), el('p', { class: 'quiet' }, goal),
+    code ? el('pre', { class: 'vc-cmds', style: 'max-height:55vh;overflow:auto' }, code) : el('p', {}, `Not compiled to C: ${why}`),
+    el('div', { class: 'row' },
+      code ? el('button', { onclick: () => download(`${safe(goal.replace(/\(.*/s, ''))}.c`, code, 'text/x-c') }, 'Download .c') : null,
+      code ? el('button', { onclick: () => navigator.clipboard?.writeText(code) }, 'Copy') : null,
+      el('span', { class: 'spacer' }), el('button', { onclick: () => dlg.close() }, 'Close')));
+  dlg.showModal();
+}
+
 function trace(line) {
   const t = $('trace');
   if (t.dataset.fresh !== '1') { t.textContent = ''; t.dataset.fresh = '1'; }
@@ -426,7 +447,7 @@ async function startRun() {
   $('mode').textContent = '✎ Edit';
   $('runBot').innerHTML = FACE;
   $('runTitle').textContent = stack.bot?.name || stack.title;
-  $('log').textContent = ''; $('trace').textContent = 'Prolog runs on pl2detlog in this page: each goal on its fastest route.'; $('trace').dataset.fresh = '0';
+  $('log').textContent = ''; $('trace').textContent = `The algorithm's and the scripts' goals are compiled to C by pl2detlog: ${globalThis.VC_NATIVE_C ? 'native C' : 'its C route in JavaScript (a browser has no C compiler)'}.`; $('trace').dataset.fresh = '0';
   $('shortcuts').textContent = ''; $('examples').textContent = ''; $('noCommands').hidden = false;
   langState = null;
   const a = stack.algorithm;
@@ -460,14 +481,14 @@ async function startRun() {
   }
   const hooks = {
     language: engine && head ? async (t) => {
-      const r = engine.step(head, opts, langState, t);
+      const r = await engine.step(head, opts, langState, t);
       langState = r.state;
-      for (const x of r.runs) trace(`${x.goal}\n  ${x.ok ? 'ran' : 'failed'} on ${x.route} in ${x.ms} ms${x.why ? ` (${x.why})` : ''}`);
+      for (const x of r.runs) { lastC = { which: 'algorithm', goal: x.goal }; traceRun(x.goal, x, 'algorithm'); }
       return r.lines;
     } : null,
     script: engine ? async (g) => {
-      const r = engine.callScript(g);
-      if (r.route) trace(`${g.replace(/,\s*VcOut\)$/, ', Say)')}\n  on ${r.route} in ${r.ms} ms${r.error ? ` – ${r.error}` : ''}`);
+      const r = await engine.callScript(g);
+      if (r.route) traceRun(g.replace(/,\s*VcOut\)$/, ', Say)'), r, 'scripts', g);
       return answerText(r.value);
     } : null,
     goal: engine ? async (t) => { trace(`?- ${t}`); return engine.goal(t); } : null,
@@ -600,6 +621,10 @@ async function exportAs(kind) {
   if (kind === 'plugin') {
     const text = JSON.stringify(plugin(stack), null, 2);
     try { await api.files.write(`${FOLDER}/plugins/${base}.vcplugin.json`, text, { mkdirs: true, force: true }); status(`Saved the chatbot plug-in in ${FOLDER}/plugins/.`); } catch { download(`${base}.vcplugin.json`, text); }
+  }
+  if (kind === 'c') {
+    if (!lastC) return status('Run the chatbot and use a command that runs the algorithm first: its goal is compiled to C.', true);
+    return showC(lastC.which, lastC.goal);
   }
   if (kind === 'pl') { if (stack.algorithm) download(`${base}.pl`, stack.algorithm.source, 'text/plain'); else status('The stack has no algorithm.', true); }
 }

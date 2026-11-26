@@ -20,7 +20,20 @@ if (PL2D_JS) {
   new Function('module', 'exports', 'require', fs.readFileSync(PL2D_JS, 'utf8'))(mod, mod.exports, createRequire(import.meta.url));
   PL2D = globalThis.PL2D;
 }
-const engine = () => new VCEngine(PL2D, new Map(VC_FILES.map((f) => [f, fs.readFileSync(path.join(ROOT, f), 'utf8')])));
+// native C for the engine: cc (or gcc, clang) when there is one
+import cp from 'node:child_process';
+import os from 'node:os';
+const CC = ['cc', 'gcc', 'clang'].find((c) => cp.spawnSync(c, ['--version']).status === 0) ?? null;
+const ccBackend = CC && {
+  compile: async (code) => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vc-c-'));
+    fs.writeFileSync(path.join(dir, 'p.c'), code);
+    const r = cp.spawnSync(CC, ['-O2', '-w', '-o', path.join(dir, 'p'), path.join(dir, 'p.c'), '-lm'], { encoding: 'utf8' });
+    return r.status === 0 ? path.join(dir, 'p') : null;
+  },
+  run: async (bin, args) => { const t = Date.now(); const r = cp.spawnSync(bin, args, { encoding: 'utf8' }); return { stdout: r.stdout, stderr: r.stderr, status: r.status, ms: Date.now() - t }; }
+};
+const engine = (opts = {}) => new VCEngine(PL2D, new Map(VC_FILES.map((f) => [f, fs.readFileSync(path.join(ROOT, f), 'utf8')])), opts);
 const needs = { skip: PL2D ? false : 'pl2detlog.js not found' };
 
 test('fill: {name} and {name, }', () => {
@@ -104,7 +117,7 @@ test('plugin and the standalone page', () => {
   assert.match(scriptsProgram(s), /on_card\('Tell Joke'/);
 });
 
-test('engine: analyse, language, steps with the algorithm on its own route', needs, () => {
+test('engine: analyse, language, steps with the algorithm compiled to C (in JavaScript)', needs, async () => {
   const e = engine();
   e.setAlgorithm('double_all([], []).\ndouble_all([X|Xs], [Y|Ys]) :- Y is X * 2, double_all(Xs, Ys).\n');
   const a = e.analyse();
@@ -114,17 +127,19 @@ test('engine: analyse, language, steps with the algorithm on its own route', nee
   const l = e.language(h);
   assert.deepEqual(l.commands.slice(0, 3), ['load items <list>', 'run', 'double all']);
   assert.ok(l.examples.includes('load items [8,2,5,1]'));
-  const s1 = e.step(h, '[chat(true)]', null, 'load items 1 2 3');
+  const s1 = await e.step(h, '[chat(true)]', null, 'load items 1 2 3');
   assert.deepEqual(s1.lines, ['Set items to [1,2,3].']);
-  const s2 = e.step(h, '[chat(true)]', s1.state, 'double all');
+  const s2 = await e.step(h, '[chat(true)]', s1.state, 'double all');
   assert.deepEqual(s2.lines, ['[2,4,6]']);
   assert.equal(s2.runs.length, 1);
   assert.equal(s2.runs[0].goal, 'double_all([1,2,3],VcOut)');
-  assert.match(s2.runs[0].route, /C \(JS\)|MNN|C|Prolog/);
-  const s3 = e.step(h, '[chat(true)]', s2.state, 'chat run "double 4 5"');
+  assert.equal(s2.runs[0].route, 'C (JS)');
+  assert.match(s2.runs[0].why, /compiled to C.*checked against Prolog/);
+  assert.match(e.cSource('algorithm', s2.runs[0].goal).code, /int main\(/);
+  const s3 = await e.step(h, '[chat(true)]', s2.state, 'chat run "double 4 5"');
   assert.deepEqual(s3.lines, ['Set items to [4,5].', '[8,10]', '[8,10]']);
-  const s4 = e.step(h, '[chat(true)]', s3.state, 'load items [a b]');
-  const s5 = e.step(h, '[chat(true)]', s4.state, 'run');
+  const s4 = await e.step(h, '[chat(true)]', s3.state, 'load items [a b]');
+  const s5 = await e.step(h, '[chat(true)]', s4.state, 'run');
   assert.deepEqual(s5.lines, ['double_all/2 raised an error.']);
 });
 
@@ -148,9 +163,26 @@ test('engine: card scripts run on their own interpreter', needs, async () => {
   const e = engine();
   const s = welcomeStack();
   e.setScripts(scriptsProgram(s));
-  const r = new ChatRun(s, { script: async (g) => answerText(e.callScript(g).value) });
+  const r = new ChatRun(s, { script: async (g) => answerText((await e.callScript(g)).value) });
   await r.start();
   const out = await r.input('Tell me a joke');
   assert.equal(out.length, 1);
   assert.match(out[0], /cache|backtracking/);
+});
+
+test('engine: native C when there is a C compiler', { skip: !PL2D ? 'pl2detlog.js not found' : !CC ? 'no C compiler' : false }, async () => {
+  const e = engine({ cc: ccBackend });
+  e.setAlgorithm('prepare_numbers(Input, Minimum, Output) :- include(at_least(Minimum), Input, F), sort(F, Output).\nat_least(M, V) :- V >= M.\n');
+  const h = headText('prepare_numbers', ['numbers', 'minimum', 'output']);
+  let st = (await e.step(h, '[chat(true)]', null, 'load numbers 8 2 5 1')).state;
+  st = (await e.step(h, '[chat(true)]', st, 'set minimum 3')).state;
+  const r = await e.step(h, '[chat(true)]', st, 'prepare numbers');
+  assert.deepEqual(r.lines, ['[5,8]']);
+  assert.equal(r.runs[0].route, 'C');
+  assert.match(r.runs[0].why, /compiled to C and run natively.*checked against Prolog/);
+  // a script with random/1 does not convert: Prolog, and the trace says why
+  e.setScripts("pick(VcOut) :- X is random(3), VcOut = X.\n");
+  const p = await e.runC(e.scripts, 'pick(VcOut)');
+  assert.equal(p.route, 'Prolog');
+  assert.match(p.why, /not compiled to C/);
 });

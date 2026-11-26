@@ -10,7 +10,7 @@
 %   kind(goal)      text(T)                         a Starlog or Prolog goal (a run button)
 %
 % With external(true), the algorithm itself is not run here: the reply asks for it
-% ({"need": GoalText}) and the app runs that goal on pl2detlog's fastest route (C as JavaScript,
+% ({"need": GoalText}) and the app runs that goal compiled to C by pl2detlog (native C, or its C route as JavaScript,
 % Detlog MNN or Prolog, checked against Prolog), then sends the answer back as known/2.
 
 :- use_module('../vclb2').

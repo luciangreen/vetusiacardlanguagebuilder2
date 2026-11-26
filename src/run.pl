@@ -9,7 +9,7 @@
 %       vclb2_algorithm_hook(:Goal, -Res)
 %
 %   with Res = true (Goal's output bound), false or caught.  The
-%   VetusiaCard web app runs it this way on pl2detlog's fastest route.
+%   VetusiaCard web app runs it this way, compiled to C by pl2detlog.
 %   With no hook, the goal is called here.
 
 /** <module> Runtime

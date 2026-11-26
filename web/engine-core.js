@@ -6,12 +6,19 @@
 //   await e.analyse()                        -> { visualstarlog, predicates: [{ name, arity, args }] }
 //   await e.language(head, options)          -> { commands, examples, docs, inputs }
 //   await e.step(head, options, state, text) -> { kind, lines, state, result, runs: [{ goal, route, why, ms }] }
+//   e.cSource('algorithm' | 'scripts', goal) -> the C program pl2detlog compiles the goal to
 //   await e.vsStack()                        -> a stack (Visual Starlog presentation as cards)
 //
-// Two interpreters: one runs VCLB2 (prolog/vcweb.pl: parsing, state, docs), the other runs only the
-// algorithm, so pl2detlog compiles it and picks the fastest exact route (C as JavaScript, Detlog MNN
-// or Prolog, its answers checked against Prolog). VCLB2 asks for each run of the algorithm
+// Three interpreters: one runs VCLB2 (prolog/vcweb.pl: parsing, state, docs), one runs only the
+// algorithm and one only the cards' scripts. VCLB2 asks for each run of the algorithm
 // ({ need: goal }), and the answer goes back to it as known(Goal, Outcome).
+//
+// The algorithm's and the scripts' goals are compiled to C (pl2detlog's toC export of the Detlog
+// MNN conversion) and run as C:
+//   - native C, when the engine has a C compiler (options.cc: Node, or a desktop shell);
+//   - otherwise pl2detlog's C route in JavaScript ("C (JS)"), the C program's modes run as JS.
+// Each goal's first run is checked against Prolog; a goal that does not convert (one with side
+// effects such as random/1 or assert/1) runs on Prolog, and its trace says why.
 
 export const VC_FILES = ['vclb2.pl', 'src/names.pl', 'src/values.pl', 'src/tokens.pl', 'src/cards.pl', 'src/state.pl',
   'src/parse.pl', 'src/lang.pl', 'src/run.pl', 'src/chat.pl', 'src/docs.pl', 'src/scan.pl', 'src/repl.pl',
@@ -41,9 +48,12 @@ export function answerValue(answer) {
   return m ? m[1] : null;
 }
 
+// options.cc: native C. { compile(code) -> Promise<handle|null>, run(handle, args) ->
+// Promise<{ stdout, stderr, status, ms }> } (for example cc on Node).
 export class VCEngine {
-  constructor(PL2D, files, { store = null } = {}) {
+  constructor(PL2D, files, { store = null, cc = null } = {}) {
     this.P = PL2D;
+    this.cc = cc;
     this.files = files instanceof Map ? files : new Map(Object.entries(files));
     const io = {
       cwd: '',
@@ -81,29 +91,99 @@ export class VCEngine {
     return json;
   }
 
-  // the cards' Prolog scripts (on_card/3, on_text/4), on their own interpreter: the fastest route
+  // the cards' Prolog scripts (on_card/3, on_text/4), on their own interpreter, compiled to C
   setScripts(text) {
     if (text === this.scriptText) return;
     this.scriptText = text;
     this.scripts.setProgram(text);
   }
-  // goalText binds VcOut; -> { value (its text, as Prolog writes it) | null, route, ms }
-  callScript(goalText) {
+  // goalText binds VcOut; -> { value (its text, as Prolog writes it) | null, route, why, ms }
+  async callScript(goalText) {
     const name = /^(\w+)\(/.exec(goalText)?.[1];
     if (!name || !new RegExp(`\\b${name}\\s*\\(`).test(this.scriptText || '')) return { value: null, route: null, ms: 0 };
-    const t0 = Date.now();
-    const a = this.scripts.run(goalText);
-    const v = a.status === 'true' && a.answers && a.answers[0] != null ? answerValue(a.answers[0]) : null;
-    return { value: v, route: a.route || 'Prolog', ms: Date.now() - t0, error: a.error || null };
+    const a = await this.runC(this.scripts, goalText);
+    const v = a.status === 'true' && a.answers[0] != null ? answerValue(a.answers[0]) : null;
+    return { value: v, route: a.route, why: a.why, ms: a.ms, error: a.error };
   }
+
+  // ---- C
+  // goal on interpreter it, compiled to C -> { status, answers, error, route, why, ms }
+  async runC(it, goal) {
+    const P = this.P;
+    const t0 = Date.now();
+    const was = P.SWI_WRITE;
+    P.SWI_WRITE = true;
+    const done = (res, route, why) => ({
+      status: res.error ? 'error' : res.answers.length ? 'true' : 'false',
+      answers: res.answers.map((x) => (typeof x === 'string' ? x : x.text)), error: res.error || null, route, why, ms: Date.now() - t0
+    });
+    try {
+      const plan = it.plan(goal);
+      if (!plan.detlog) { const r = it.run(goal); return done(r, 'Prolog', `not compiled to C: ${plan.why || 'it does not convert'}`); }
+      const vc = plan.vc ??= {};
+      const prolog = () => { const r = it.runProlog(goal); return { ...r, answers: (r.answers || []).slice(0, 1) }; };
+      if (vc.prolog) return done(prolog(), 'Prolog', vc.prolog);
+      let res = null, route, why;
+      if (this.cc && !vc.noNative) {
+        try {
+          if (!vc.handle) {
+            vc.handle = await this.cc.compile(this.cCode(it, plan));
+            if (!vc.handle) vc.noNative = 'the C compiler refused the program';
+          }
+          if (vc.handle) {
+            const out = await this.cc.run(vc.handle, ['--events', '--first', '--no-ref']);
+            // pl2detlog reads the C program's output (its answers between marks)
+            const keep = it.nativeC;
+            it.nativeC = { compile: () => vc.handle, run: () => out };
+            plan.cHandle = vc.handle;
+            try { res = it.runNativeC(plan); } finally { it.nativeC = keep; }
+            route = 'C';
+            why = `compiled to C and run natively (${out.ms != null ? `${Number(out.ms).toFixed(1)} ms` : 'done'})`;
+          }
+        } catch (e) { vc.noNative = e.message; res = null; }
+      }
+      if (!res) {
+        res = it.runDetlog(plan, true);
+        const modes = P.nativeModesOf(plan.detlog).length;
+        route = modes ? 'C (JS)' : 'MNN';
+        why = modes ? `compiled to C; its C modes run as JavaScript${vc.noNative ? ` (native C: ${vc.noNative})` : this.cc ? '' : ' (no C compiler here)'}`
+          : 'compiled to C, but no predicate here has a C mode in JavaScript (closures such as include/3 stay in the Detlog MNN); with a C compiler it runs as native C';
+      }
+      // the first run is checked against Prolog
+      if (vc.checked === undefined) {
+        const pr = it.runProlog(goal);
+        const first = (r) => [r.error ? 'error' : '', (r.answers || []).slice(0, 1).map((x) => x.text).join()].join('|');
+        vc.checked = !res.error && first(pr) === first(res);
+        if (!vc.checked) {
+          vc.prolog = res.error ? `the C route raised ${res.error}: Prolog runs it` : 'the C route\'s answer differs from Prolog\'s: Prolog runs it';
+          return done({ ...pr, answers: (pr.answers || []).slice(0, 1) }, 'Prolog', vc.prolog);
+        }
+        why += ', checked against Prolog';
+      }
+      return done(res, route, why);
+    } finally { P.SWI_WRITE = was; }
+  }
+
+  cCode(it, plan) {
+    return this.P.toC(plan.conv.text, { queries: plan.conv.queries, source: plan.conv.source, checked: it.checked, swiWrite: true }).code;
+  }
+
+  // the C program a goal compiles to, or null (with why) when it does not convert
+  cSource(which, goal) {
+    const it = which === 'scripts' ? this.scripts : this.alg;
+    const plan = it.plan(goal);
+    if (!plan.detlog) return { code: null, why: plan.why || 'it does not convert' };
+    return { code: this.cCode(it, plan), why: null };
+  }
+
   goal(text) { return this.request(['kind(goal)', `text(${plAtom(text)})`]).lines; }
 
   analyse() { return this.request(['kind(analyse)', 'file(\'algorithm.pl\')']); }
   vsStack() { return this.request(['kind(vs)', 'file(\'algorithm.pl\')']); }
   language(head, options = '[chat(true)]') { return this.request(['kind(language)', `head(${head})`, `options(${options})`]); }
 
-  // one line from the user; the algorithm's runs go to its own interpreter
-  step(head, options, state, text) {
+  // one line from the user; the algorithm's runs go to its own interpreter, compiled to C
+  async step(head, options, state, text) {
     const known = [];
     const runs = [];
     for (let i = 0; i < 20; i++) {
@@ -111,14 +191,12 @@ export class VCEngine {
       if (state) terms.push(`state(${state})`);
       const r = this.request(terms);
       if (!r.need) return { ...r, runs };
-      const t0 = Date.now();
-      const a = this.alg.run(r.need);
-      const ms = Date.now() - t0;
+      const a = await this.runC(this.alg, r.need);
       let outcome;
       if (a.error) outcome = 'caught';
-      else if (a.status === 'true') { const v = a.answers && a.answers[0] != null ? answerValue(a.answers[0]) : null; outcome = v === null ? 'true' : `value(${plAtom(v)})`; }
+      else if (a.status === 'true') { const v = a.answers[0] != null ? answerValue(a.answers[0]) : null; outcome = v === null ? 'true' : `value(${plAtom(v)})`; }
       else outcome = 'false';
-      runs.push({ goal: r.need, route: a.route || 'Prolog', why: a.why || '', ms, ok: a.status === 'true' });
+      runs.push({ goal: r.need, route: a.route, why: a.why, ms: a.ms, ok: a.status === 'true' });
       known.push(`known(${plAtom(r.need)}, ${outcome})`);
     }
     throw new Error('the algorithm was asked for too many times in one line');

@@ -1,5 +1,5 @@
 // The engine in the page: pl2detlog (LucianOS's /lib/pl2detlog.js, or lib/pl2detlog.js beside this
-// app) with VCLB2's Prolog files, fetched from this app's folder.
+// app) with VCLB2's Prolog files, fetched from this app's folder. Goals are compiled to C.
 import { VCEngine, VC_FILES } from './engine-core.js';
 
 function loadScript(src) {
@@ -31,6 +31,8 @@ export function loadEngine() {
       if (!r.ok) throw new Error(`VetusiaCard is missing ${f}`);
       return [f, await r.text()];
     })));
-    return new VCEngine(globalThis.PL2D, files, { store });
+    // native C, where the page's host offers it (a desktop shell can set globalThis.VC_NATIVE_C to
+    // { compile(code), run(handle, args) }); otherwise the C route runs as JavaScript
+    return new VCEngine(globalThis.PL2D, files, { store, cc: globalThis.VC_NATIVE_C || null });
   })().catch((e) => { enginePromise = null; throw e; });
 }

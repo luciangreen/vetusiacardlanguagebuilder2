@@ -1,7 +1,7 @@
 // The web app's model, chat runtime and Prolog engine (on the pl2detlog interpreter, as in the page).
 //   node --test tests/web/
 // The engine tests need pl2detlog.js: $PL2DETLOG, or ../lucianos-web/web/lib/pl2detlog.js, or
-// ../pl2detlog/dist/pl2detlog.js. Without it they are skipped.
+// ../pl2detlog/dist/pl2detlog.js, or this app's lib/pl2detlog.js.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -12,7 +12,7 @@ import { welcomeStack, normalise, links, renameCard, fill, matchButton, shortcut
 import { VCEngine, VC_FILES, headText, plAtom, answerValue } from '../../web/engine-core.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const PL2D_JS = [process.env.PL2DETLOG, path.join(ROOT, '../lucianos-web/web/lib/pl2detlog.js'), path.join(ROOT, '../pl2detlog/dist/pl2detlog.js')].find((f) => f && fs.existsSync(f));
+const PL2D_JS = [process.env.PL2DETLOG, path.join(ROOT, '../lucianos-web/web/lib/pl2detlog.js'), path.join(ROOT, '../pl2detlog/dist/pl2detlog.js'), path.join(ROOT, 'lib/pl2detlog.js')].find((f) => f && fs.existsSync(f));
 let PL2D = null;
 if (PL2D_JS) {
   // loaded as a CommonJS script whatever the package around it says
@@ -185,4 +185,16 @@ test('engine: native C when there is a C compiler', { skip: !PL2D ? 'pl2detlog.j
   const p = await e.runC(e.scripts, 'pick(VcOut)');
   assert.equal(p.route, 'Prolog');
   assert.match(p.why, /not compiled to C/);
+});
+
+test('engine: a slow (background) compiler: C in JavaScript first, native C after', { skip: !PL2D ? 'pl2detlog.js not found' : !CC ? 'no C compiler' : false }, async () => {
+  const e = engine({ cc: { ...ccBackend, background: true, where: 'test' } });
+  e.setAlgorithm('double_all([], []).\ndouble_all([X|Xs], [Y|Ys]) :- Y is X * 2, double_all(Xs, Ys).\n');
+  const a = await e.runC(e.alg, 'double_all([1,2],VcOut)');
+  assert.equal(a.route, 'C (JS)');
+  assert.match(a.why, /native C is compiling/);
+  await e.alg.plan('double_all([1,2],VcOut)').vc.warming;
+  const b = await e.runC(e.alg, 'double_all([1,2],VcOut)');
+  assert.equal(b.route, 'C');
+  assert.deepEqual(b.answers, ['VcOut = [2, 4]']);
 });

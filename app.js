@@ -447,7 +447,7 @@ async function startRun() {
   $('mode').textContent = '✎ Edit';
   $('runBot').innerHTML = FACE;
   $('runTitle').textContent = stack.bot?.name || stack.title;
-  $('log').textContent = ''; $('trace').textContent = `The algorithm's and the scripts' goals are compiled to C by pl2detlog: ${globalThis.VC_NATIVE_C ? 'native C' : 'its C route in JavaScript (a browser has no C compiler)'}.`; $('trace').dataset.fresh = '0';
+  $('log').textContent = ''; $('trace').textContent = "The algorithm's and the scripts' goals are compiled to C by pl2detlog."; $('trace').dataset.fresh = '0';
   $('shortcuts').textContent = ''; $('examples').textContent = ''; $('noCommands').hidden = false;
   langState = null;
   const a = stack.algorithm;
@@ -460,6 +460,7 @@ async function startRun() {
       engine.setAlgorithm(a?.source ?? '');
       engine.setScripts(scriptsProgram(stack));
       if (engine.scripts.loadError) say(`A card's script has a mistake: ${engine.scripts.loadError}`, 'sys');
+      $('trace').textContent = `The algorithm's and the scripts' goals are compiled to C by pl2detlog and run ${engine.cc ? `as native C on ${engine.cc.where || 'this computer'}` : 'on its C route in JavaScript (no C compiler here)'}.`;
     } catch (err) { say(err.message, 'sys'); }
     $('log').textContent = '';
   }

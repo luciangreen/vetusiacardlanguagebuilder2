@@ -49,7 +49,9 @@ export function answerValue(answer) {
 }
 
 // options.cc: native C. { compile(code) -> Promise<handle|null>, run(handle, args) ->
-// Promise<{ stdout, stderr, status, ms }> } (for example cc on Node).
+// Promise<{ stdout, stderr, status, ms }>, where?, background? } (for example cc on Node, or the
+// LucianOS server's /api/c). background: compiling is slow, so a goal's first run uses C in
+// JavaScript while its native program compiles.
 export class VCEngine {
   constructor(PL2D, files, { store = null, cc = null } = {}) {
     this.P = PL2D;
@@ -125,20 +127,29 @@ export class VCEngine {
       if (vc.prolog) return done(prolog(), 'Prolog', vc.prolog);
       let res = null, route, why;
       if (this.cc && !vc.noNative) {
-        try {
+        const native = async () => {
           if (!vc.handle) {
             vc.handle = await this.cc.compile(this.cCode(it, plan));
-            if (!vc.handle) vc.noNative = 'the C compiler refused the program';
+            if (!vc.handle) { vc.noNative = 'the C compiler refused the program'; return null; }
           }
-          if (vc.handle) {
-            const out = await this.cc.run(vc.handle, ['--events', '--first', '--no-ref']);
+          return this.cc.run(vc.handle, ['--events', '--first', '--no-ref']);
+        };
+        try {
+          let out = null;
+          if (this.cc.background && !vc.ready) {
+            // a slow compiler (the server's, ~1 s): this run uses C in JavaScript while the native
+            // program compiles; the goal's later runs are native C
+            vc.warming ??= native().then((o) => { vc.ready = !!o && o.status === 0; if (!vc.ready && !vc.noNative) vc.noNative = (o && o.stderr) || 'the C program failed'; }, (e) => { vc.noNative = e.message; });
+            vc.pending = true;
+          } else out = await native();
+          if (out) {
             // pl2detlog reads the C program's output (its answers between marks)
             const keep = it.nativeC;
             it.nativeC = { compile: () => vc.handle, run: () => out };
             plan.cHandle = vc.handle;
             try { res = it.runNativeC(plan); } finally { it.nativeC = keep; }
             route = 'C';
-            why = `compiled to C and run natively (${out.ms != null ? `${Number(out.ms).toFixed(1)} ms` : 'done'})`;
+            why = `compiled to C and run natively${this.cc.where ? ` on ${this.cc.where}` : ''} (${out.ms != null ? `${Number(out.ms).toFixed(1)} ms in C` : 'done'})`;
           }
         } catch (e) { vc.noNative = e.message; res = null; }
       }
@@ -146,8 +157,17 @@ export class VCEngine {
         res = it.runDetlog(plan, true);
         const modes = P.nativeModesOf(plan.detlog).length;
         route = modes ? 'C (JS)' : 'MNN';
-        why = modes ? `compiled to C; its C modes run as JavaScript${vc.noNative ? ` (native C: ${vc.noNative})` : this.cc ? '' : ' (no C compiler here)'}`
-          : 'compiled to C, but no predicate here has a C mode in JavaScript (closures such as include/3 stay in the Detlog MNN); with a C compiler it runs as native C';
+        const native = vc.noNative ? ` (native C: ${vc.noNative})` : vc.pending ? '; native C is compiling for the next run of this goal' : this.cc ? '' : ' (no C compiler here)';
+        why = modes ? `compiled to C; its C modes run as JavaScript${native}`
+          : `compiled to C, but no predicate here has a C mode in JavaScript (closures such as include/3 stay in the Detlog MNN)${vc.pending ? '; native C is compiling for the next run of this goal' : '; with a C compiler it runs as native C'}`;
+      }
+      // the first native run is checked against Prolog too
+      if (route === 'C' && vc.checked !== undefined && vc.nativeChecked === undefined) {
+        const pr = it.runProlog(goal);
+        const first = (r) => [r.error ? 'error' : '', (r.answers || []).slice(0, 1).map((x) => x.text).join()].join('|');
+        vc.nativeChecked = !res.error && first(pr) === first(res);
+        if (!vc.nativeChecked) { vc.noNative = 'its answer differs from Prolog\'s'; vc.ready = false; res = it.runDetlog(plan, true); route = 'C (JS)'; why = 'compiled to C; native C\'s answer differed from Prolog\'s, so its C modes run as JavaScript'; }
+        else why += ', checked against Prolog';
       }
       // the first run is checked against Prolog
       if (vc.checked === undefined) {
@@ -159,6 +179,7 @@ export class VCEngine {
           return done({ ...pr, answers: (pr.answers || []).slice(0, 1) }, 'Prolog', vc.prolog);
         }
         why += ', checked against Prolog';
+        if (route === 'C') vc.nativeChecked = true;
       }
       return done(res, route, why);
     } finally { P.SWI_WRITE = was; }

@@ -204,10 +204,14 @@ from **Apps › App Store** (id `vetusiacard`), or put this repo beside lucianos
 Each goal of the algorithm or a script is compiled to C (pl2detlog's `toC`
 export of the goal's Detlog MNN conversion), and its first run is checked
 against Prolog. Where it runs:
-- **Native C** when the page's host offers a C compiler (`globalThis.VC_NATIVE_C`
-  with `{ compile(code), run(handle, args) }`; the Node tests use `cc`).
-- Otherwise **pl2detlog's C route in JavaScript** (`C (JS)`), because a browser
-  has no C compiler. A goal whose predicates have no C mode there (a closure such
+- **Native C** when there is a C compiler:
+  - on the LucianOS server, through `/api/c`, which compiles each program
+    once and caches it (turn it off with `"cCompiler": false` in LucianOS's
+    `config.json`);
+  - or in a host that sets `globalThis.VC_NATIVE_C` to
+    `{ compile(code), run(handle, args) }` (the Node tests use `cc`).
+- Otherwise **pl2detlog's C route in JavaScript** (`C (JS)`), for example in
+  LucianOS on the web, which has no server. A goal whose predicates have no C mode there (a closure such
   as `include/3`) runs on the Detlog MNN, but it does compile and run as native C.
 - **Prolog**, when a goal can't be converted (one with side effects such as
   `random/1` or `assert/1`), or when the C route's answer differs from Prolog's.
